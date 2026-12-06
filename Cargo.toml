@@ -1,16 +1,24 @@
 [workspace]
 resolver = "3"
 members = [
+    # Core engine (#![no_std] + alloc, zero platform dependencies)
     "crates/lighttracker-engine",
+
+    # Shared audio, encoding, transport, and app-state libraries
     "crates/lighttracker-wav",
     "crates/lighttracker-encoders",
     "crates/lighttracker-transport",
     "crates/lighttracker-app",
+
+    # Frontends and language bindings
     "crates/lighttracker-gtk",
     "crates/lighttracker-cli-core",
     "crates/lighttracker-cli",
-    "crates/lighttracker-c",
     "crates/lighttracker-wasm",
+    "crates/lighttracker-c",
+
+    # Workspace invariants and test fixtures
+    "crates/lighttracker-checks",
     "crates/lighttracker-fixtures",
 ]
 

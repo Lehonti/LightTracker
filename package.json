@@ -22,7 +22,9 @@
     "e2e": "node test/e2e/smoke.ts && node test/e2e/offline.ts",
     "icons": "node scripts/icons.ts",
     "demo": "cargo run --locked -p lighttracker-fixtures -- demo web/public/demo.xm",
-    "screenshots": "node scripts/screenshots.ts"
+    "screenshots": "node scripts/screenshots.ts",
+    "rust:gate": "node scripts/rust-gate.ts",
+    "gate": "npm run rust:gate && npm run check && npm run typecheck && npm test && npm run build && npm run e2e"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
