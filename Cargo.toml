@@ -9,6 +9,7 @@ members = [
     "crates/lighttracker-gtk",
     "crates/lighttracker-cli-core",
     "crates/lighttracker-cli",
+    "crates/lighttracker-c",
     "crates/lighttracker-wasm",
     "crates/lighttracker-fixtures",
 ]

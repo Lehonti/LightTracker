@@ -838,6 +838,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "lighttracker-c"
+version = "0.1.0"
+dependencies = [
+ "lighttracker-engine",
+ "lighttracker-wav",
+]
+
+[[package]]
 name = "lighttracker-cli"
 version = "0.1.0"
 dependencies = [

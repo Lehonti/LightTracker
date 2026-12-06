@@ -1,0 +1,42 @@
+[package]
+name = "lighttracker-c"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+name = "lighttracker_c"
+
+[dependencies]
+lighttracker-engine = { version = "0.1.0", path = "../lighttracker-engine" }
+lighttracker-wav = { version = "0.1.0", path = "../lighttracker-wav" }
+
+[features]
+test-fault = []
+test-overflow = []
+
+[lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "deny"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+indexing_slicing = "deny"
+float_cmp = "deny"
+wildcard_enum_match_arm = "deny"
+as_conversions = "deny"
+await_holding_lock = "deny"
+await_holding_refcell_ref = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"
+missing_errors_doc = "deny"
+missing_panics_doc = "deny"
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"

@@ -1,0 +1,90 @@
+interface_version=1
+#define LT_ERR_ALIGN 2
+#define LT_ERR_BUFFER_TOO_SMALL 5
+#define LT_ERR_FAULTED 11
+#define LT_ERR_INVALID_ARG 3
+#define LT_ERR_INVALID_RATE 9
+#define LT_ERR_NOT_STARTED 10
+#define LT_ERR_NULL 1
+#define LT_ERR_OUT_OF_RANGE 4
+#define LT_ERR_PANIC 12
+#define LT_ERR_REFUSED 8
+#define LT_ERR_TOO_LARGE 7
+#define LT_ERR_UNKNOWN_FORMAT 6
+#define LT_FMT_EXTENSION 2
+#define LT_FMT_SHORT_NAME 0
+#define LT_FMT_TRACKER_NAME 1
+#define LT_INTERFACE_VERSION 1
+#define LT_INTERP_CUBIC 2
+#define LT_INTERP_LINEAR 1
+#define LT_INTERP_NONE 0
+#define LT_MODE_LOOP 1
+#define LT_MODE_ONCE 0
+#define LT_MOD_FILTER_A1200 2
+#define LT_MOD_FILTER_A500 1
+#define LT_MOD_FILTER_OFF 0
+#define LT_OK 0
+#define LT_PLAY_AS_OPENMPT 1
+#define LT_PLAY_AS_TRACKER 0
+#define LT_PROBE_MORE 2
+#define LT_PROBE_NO 0
+#define LT_PROBE_YES 1
+int32_t lt_close(lt_module *mod);
+int32_t lt_extension(uint32_t index, char *buf, size_t buf_len, size_t *out_len);
+int32_t lt_format_info(uint32_t format_index, uint32_t field, char *buf, size_t buf_len, size_t *out_len);
+int32_t lt_format_media_type(uint32_t format_index, uint32_t media_index, char *buf, size_t buf_len, size_t *out_len);
+int32_t lt_format_media_type_count(uint32_t format_index, uint32_t *out_count);
+int32_t lt_gain_db_bounds(double *out_min, double *out_default, double *out_max);
+int32_t lt_interpolation_name(uint32_t mode, char *buf, size_t buf_len, size_t *out_len);
+int32_t lt_measure_pass_frames(lt_module *mod, uint32_t sample_rate, uint64_t *out_frames);
+int32_t lt_measure_song_pass_frames(lt_module *mod, uint32_t song_index, uint32_t sample_rate, uint64_t *out_frames);
+int32_t lt_media_type(uint32_t index, char *buf, size_t buf_len, size_t *out_len);
+int32_t lt_mod_filter_name(uint32_t model, char *buf, size_t buf_len, size_t *out_len);
+int32_t lt_module_counts(lt_module *mod, uint32_t *out_channels, uint32_t *out_orders, uint32_t *out_patterns, uint32_t *out_instruments, uint32_t *out_warnings);
+int32_t lt_module_format(lt_module *mod, uint32_t *out_format_index);
+int32_t lt_module_instrument_name(lt_module *mod, uint32_t index, char *buf, size_t buf_len, size_t *out_len);
+int32_t lt_module_message_line(lt_module *mod, uint32_t line_index, char *buf, size_t buf_len, size_t *out_len);
+int32_t lt_module_message_line_count(lt_module *mod, uint32_t *out_lines);
+int32_t lt_module_order_rows(lt_module *mod, uint32_t order, uint32_t *out_rows);
+int32_t lt_module_song_count(lt_module *mod, uint32_t *out_count);
+int32_t lt_module_title(lt_module *mod, char *buf, size_t buf_len, size_t *out_len);
+int32_t lt_module_tracker(lt_module *mod, char *buf, size_t buf_len, size_t *out_len);
+int32_t lt_play_as_name(uint32_t mode, char *buf, size_t buf_len, size_t *out_len);
+int32_t lt_position(lt_module *mod, uint64_t *out_frame, uint32_t *out_ended, uint32_t *out_order, uint32_t *out_pattern, uint32_t *out_row, uint32_t *out_speed, double *out_tempo, uint64_t *out_loops);
+int32_t lt_probe(const uint8_t *data, size_t data_len, uint64_t total_len, uint32_t has_total_len, int32_t *out_result, uint32_t *out_format_index);
+int32_t lt_read_f32(lt_module *mod, float *out, size_t frames, size_t *out_frames);
+int32_t lt_read_i16(lt_module *mod, int16_t *out, size_t frames, size_t *out_frames);
+int32_t lt_seek_frame(lt_module *mod, uint64_t frame);
+int32_t lt_seek_order_row(lt_module *mod, uint32_t order, uint32_t row);
+int32_t lt_set_gain_db(lt_module *mod, double db);
+int32_t lt_set_interpolation(lt_module *mod, uint32_t mode);
+int32_t lt_set_mod_filter(lt_module *mod, uint32_t model);
+int32_t lt_set_mode(lt_module *mod, uint32_t mode);
+int32_t lt_set_muted(lt_module *mod, uint32_t channel, uint32_t muted);
+int32_t lt_set_stereo_separation(lt_module *mod, double percent);
+int32_t lt_start(lt_module *mod, uint32_t sample_rate, uint32_t mode, double stereo_separation);
+int32_t lt_start_song(lt_module *mod, uint32_t song_index, uint32_t sample_rate, uint32_t mode, double stereo_separation, uint32_t interpolation, double gain_db);
+int32_t lt_stereo_separation_bounds(double *out_min, double *out_default, double *out_max);
+lt_module *lt_open(const uint8_t *data, size_t data_len, int32_t *out_status, uint32_t *out_format_index);
+lt_module *lt_open_with(const uint8_t *data, size_t data_len, uint32_t play_as, int32_t *out_status, uint32_t *out_format_index);
+typedef struct lt_module lt_module;
+uint32_t lt_extension_count(void);
+uint32_t lt_format_count(void);
+uint32_t lt_interface_version(void);
+uint32_t lt_interpolation_count(void);
+uint32_t lt_interpolation_default(void);
+uint32_t lt_media_type_count(void);
+uint32_t lt_mod_filter_count(void);
+uint32_t lt_mod_filter_default(void);
+uint32_t lt_play_as_count(void);
+uint32_t lt_play_as_default(void);
+uint32_t lt_probe_settling_bytes(void);
+format[0]=xm|FastTracker 2|xm|audio/x-xm,audio/xm
+format[1]=s3m|Scream Tracker 3|s3m|audio/x-s3m,audio/s3m
+format[2]=mtm|MultiTracker|mtm|audio/x-mtm
+format[3]=stm|Scream Tracker 2|stm|audio/x-stm
+format[4]=ult|UltraTracker|ult|audio/x-ult
+format[5]=far|Farandole Composer|far|audio/x-far
+format[6]=it|Impulse Tracker|it|audio/x-it
+format[7]=mod|ProTracker|mod|audio/x-mod,audio/mod
+format[8]=669|Composer 669|669|audio/x-669

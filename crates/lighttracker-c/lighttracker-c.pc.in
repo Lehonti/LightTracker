@@ -1,0 +1,11 @@
+prefix=@PREFIX@
+libdir=@LIBDIR@
+includedir=@INCLUDEDIR@
+
+Name: lighttracker-c
+Description: Decoder library for tracker music modules (FastTracker 2, Scream Tracker 3, ProTracker and more)
+URL: https://github.com/Lehonti/LightTracker
+Version: @VERSION@
+Libs: -L${libdir} -llighttracker_c
+Libs.private: -lgcc_s -lutil -lrt -lpthread -lm -ldl -lc
+Cflags: -I${includedir}
