@@ -1,0 +1,159 @@
+---
+import Icon from './Icon.astro';
+---
+<footer class="dock" aria-label="Transport">
+  <div class="transport">
+    <button id="stop-button" class="icon-button" type="button" aria-label="Stop" title="Stop (S)" disabled><Icon name="stop" /></button>
+    <button id="previous-button" class="icon-button" type="button" aria-label="Previous song" title="Previous song (P)" disabled><Icon name="previous" /></button>
+    <button id="play-button" class="play" type="button" aria-label="Play" title="Play (Space)" disabled>
+      <Icon name="play" class="when-paused" /><Icon name="pause" class="when-playing" />
+    </button>
+    <button id="next-button" class="icon-button" type="button" aria-label="Next song" title="Next song (N)" disabled><Icon name="next" /></button>
+  </div>
+  <div class="seek">
+    <span class="time" id="elapsed">00:00</span>
+    <div class="seek-track">
+      <div class="seek-orders" id="seek-orders" aria-hidden="true"></div>
+      <input id="seek" class="slider" type="range" min="0" max="0" step="0.1" value="0" aria-label="Position in the song" disabled />
+    </div>
+    <span class="time" id="length">00:00</span>
+  </div>
+  <div class="volume wide-only">
+    <button id="mute-button" class="icon-button" type="button" aria-label="Mute" aria-pressed="false" title="Mute (M)">
+      <Icon name="volume" class="when-loud" /><Icon name="muted" class="when-muted" />
+    </button>
+    <input id="volume" class="slider" type="range" min="0" max="100" step="1" value="100" aria-label="Volume" />
+  </div>
+  <button id="dock-panel-button" class="icon-button narrow-only" type="button" aria-label="Playlist" aria-controls="playlist" aria-pressed="false"><Icon name="playlist" /></button>
+</footer>
+
+<style>
+  .dock {
+    grid-area: dock;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--u4);
+    padding: var(--u3) var(--u4) calc(var(--u3) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: color-mix(in srgb, var(--space-1) 92%, transparent);
+  }
+  .transport {
+    display: flex;
+    align-items: center;
+    gap: var(--u1);
+  }
+  .play {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin: 0 var(--u1);
+    border: 0;
+    border-radius: 50%;
+    background: var(--now);
+    color: var(--now-ink);
+    box-shadow: 0 0 0 0 var(--now-glow);
+    cursor: pointer;
+    transition:
+      transform var(--press) var(--ease),
+      box-shadow var(--slide) var(--ease),
+      background var(--press) var(--ease);
+  }
+  .play :global(svg) {
+    width: 26px;
+    height: 26px;
+  }
+  .play:hover:not(:disabled) {
+    background: var(--now-strong);
+  }
+  .play:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+  .play:disabled {
+    background: var(--space-3);
+    color: var(--ink-3);
+    cursor: default;
+  }
+  .play[data-playing='true'] {
+    box-shadow: 0 0 22px 2px var(--now-glow);
+  }
+  .play:not([data-playing='true']) :global(.when-playing),
+  .play[data-playing='true'] :global(.when-paused) {
+    display: none;
+  }
+  .seek {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--u3);
+    min-width: 0;
+  }
+  .time {
+    font: var(--text-xl) / 1 var(--face-screen);
+    letter-spacing: 0.04em;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+    min-width: 3.4ch;
+  }
+  #elapsed {
+    color: var(--ink);
+  }
+  .seek-track {
+    position: relative;
+    height: var(--touch);
+    display: grid;
+    align-items: center;
+  }
+  .seek-orders {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 50%;
+    height: 12px;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .seek-orders :global(i) {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--line-strong);
+  }
+  .volume {
+    display: flex;
+    align-items: center;
+    gap: var(--u1);
+  }
+  .volume .slider {
+    width: 104px;
+  }
+  #mute-button:not([aria-pressed='true']) :global(.when-muted),
+  #mute-button[aria-pressed='true'] :global(.when-loud) {
+    display: none;
+  }
+  @media (max-width: 639px) {
+    .dock {
+      grid-template-columns: auto auto;
+      grid-template-areas:
+        'seek seek'
+        'transport panel';
+      justify-content: space-between;
+      row-gap: var(--u1);
+      padding: var(--u2) var(--u3) calc(var(--u2) + env(safe-area-inset-bottom));
+    }
+    .seek {
+      grid-area: seek;
+    }
+    .transport {
+      grid-area: transport;
+    }
+    .narrow-only {
+      grid-area: panel;
+    }
+    .time {
+      font-size: var(--text-lg);
+    }
+  }
+</style>

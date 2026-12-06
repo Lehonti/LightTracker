@@ -1,0 +1,514 @@
+---
+import { WELCOME_KEYS } from '../lib/app/keys.ts';
+import { PRODUCT } from '../lib/product.ts';
+import Mark from '../icons/mark.svg';
+import Icon from './Icon.astro';
+
+const welcomeKeys = WELCOME_KEYS.map(([row, word]) => `${row.caps.join(' ')} ${word}`).join(' · ');
+---
+<main class="stage" aria-label="The song's pattern">
+  <div class="glass">
+    <div class="channels" id="channels" data-ready="false">
+      <button id="lanes-left" class="icon-button" type="button" aria-label="One lane to the left" title="One lane to the left ([)" aria-controls="screen" aria-disabled="true"><Icon name="left" /></button>
+      <div
+        id="lanes-track"
+        class="track"
+        role="scrollbar"
+        tabindex="0"
+        aria-label="Channels on screen"
+        aria-controls="screen"
+        aria-orientation="horizontal"
+        aria-valuemin="1"
+        aria-valuemax="1"
+        aria-valuenow="1"
+        aria-valuetext="channels 1 to 1 of 1"
+      >
+        <div class="rail">
+          <div class="segments" id="lanes-segments"></div>
+          <div class="window"></div>
+        </div>
+      </div>
+      <button id="lanes-right" class="icon-button" type="button" aria-label="One lane to the right" title="One lane to the right (])" aria-controls="screen" aria-disabled="true"><Icon name="right" /></button>
+      <div class="zoom" role="group" aria-label="Lane detail">
+        <button id="zoom-out" class="icon-button" type="button" aria-label="More lanes, less in each" title="More lanes, less in each (−)" aria-controls="screen" aria-disabled="true"><Icon name="minus" /></button>
+        <button id="zoom-in" class="icon-button" type="button" aria-label="More in each lane, fewer lanes" title="More in each lane (+)" aria-controls="screen" aria-disabled="true"><Icon name="plus" /></button>
+      </div>
+    </div>
+    <div class="lanes">
+      <canvas id="screen" role="img" aria-label="The song's pattern, one lane of light for each channel"></canvas>
+      <div id="channel-controls" class="channel-controls" role="group" aria-label="Channel mute and solo" hidden></div>
+      <p id="channel-status" class="sr-only" role="status" aria-live="polite"></p>
+    </div>
+    <div class="order-row" id="order-row" data-ready="false">
+      <button id="orders-earlier" class="icon-button" type="button" aria-label="Earlier orders" title="Earlier orders (PgUp in the strip)" aria-controls="orders" aria-disabled="true"><Icon name="left" /></button>
+      <nav class="orders" id="orders" aria-label="Orders of the song" data-ready="false"></nav>
+      <button id="orders-later" class="icon-button" type="button" aria-label="Later orders" title="Later orders (PgDn in the strip)" aria-controls="orders" aria-disabled="true"><Icon name="right" /></button>
+    </div>
+    <section class="welcome" id="welcome" aria-labelledby="welcome-title">
+      <div class="welcome-mark" aria-hidden="true"><Mark /></div>
+      <h2 id="welcome-title">{PRODUCT.name}</h2>
+      <p class="lead" id="welcome-text">{PRODUCT.welcome}</p>
+      <div class="welcome-actions">
+        <button id="welcome-files" class="text-button primary" type="button"><Icon name="add-file" />Add files</button>
+        <button id="welcome-folder" class="text-button" type="button"><Icon name="add-folder" />Add a folder</button>
+        <button id="welcome-demo" class="text-button quiet" type="button"><Icon name="play" />Play the demo song</button>
+      </div>
+      <p class="keys">{welcomeKeys}</p>
+      <p class="about">{PRODUCT.name} {PRODUCT.version} · <a href={PRODUCT.repository} target="_blank" rel="noopener">Source on GitHub</a></p>
+    </section>
+  </div>
+  <div class="strip">
+    <dl class="telemetry" id="telemetry" aria-label="Where the song is" hidden>
+      <div><dt>Ord</dt><dd id="telemetry-order">--/--</dd></div>
+      <div><dt>Pat</dt><dd id="telemetry-pattern">--</dd></div>
+      <div><dt>Row</dt><dd id="telemetry-row">--</dd></div>
+      <div><dt>Spd</dt><dd id="telemetry-speed">--</dd></div>
+      <div><dt>Bpm</dt><dd id="telemetry-tempo">---</dd></div>
+    </dl>
+    <div class="strip-end">
+      <p class="warning one-line" id="warning" role="status" hidden></p>
+      <button id="song-text-button" class="icon-button readout-button" type="button" aria-label="Song text" title="Song text (T)" aria-haspopup="dialog" aria-controls="song-text-sheet" disabled><Icon name="text" /></button>
+      <button id="keys-button" class="icon-button readout-button wide-only" type="button" aria-label="Keys" title="Keys (?)" aria-haspopup="dialog" aria-controls="keys-sheet"><Icon name="keyboard" /></button>
+    </div>
+  </div>
+</main>
+
+<style>
+  .stage {
+    grid-area: stage;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) var(--strip);
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .glass {
+    position: relative;
+    display: grid;
+    grid-template-rows: var(--channel-strip) minmax(0, 1fr) var(--order-strip);
+    min-height: 0;
+    margin: var(--u2) var(--u2) 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--space-1);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03);
+    overflow: hidden;
+  }
+  .lanes {
+    position: relative;
+    min-height: 0;
+  }
+  /* SR-only until focused so keyboard/SR users can reach per-channel mute/solo. */
+  .channel-controls:not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .channel-controls:focus-within {
+    position: absolute;
+    inset: var(--u2) var(--u2) auto;
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--u1);
+    max-height: calc(100% - 2 * var(--u2));
+    padding: var(--u2);
+    overflow-y: auto;
+    border: 1px solid var(--track);
+    border-radius: var(--radius);
+    background: var(--space-1);
+    box-shadow: var(--shadow);
+  }
+  .channel-controls :global(.channel-pair) {
+    display: inline-flex;
+    gap: 2px;
+  }
+  .channel-controls :global(.channel-btn) {
+    min-height: 28px;
+    padding: 2px var(--u2);
+    border: 1px solid var(--track);
+    border-radius: 6px;
+    background: var(--space-2);
+    color: var(--ink);
+    font: var(--text-xs) / 1 var(--face-ui);
+    cursor: pointer;
+  }
+  .channel-controls :global(.channel-btn[aria-pressed='true']) {
+    border-color: var(--now);
+    background: var(--now);
+    color: var(--now-ink);
+    font-weight: 600;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y;
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+  .channels {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--u1);
+    min-width: 0;
+    padding: 0 var(--u2);
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* visibility: hidden reserves strip height so loading a song does not shift the lanes. */
+  .channels[data-ready='false'] {
+    visibility: hidden;
+  }
+  .channels .icon-button {
+    width: var(--strip-button);
+    height: var(--strip-button);
+  }
+  .channels .icon-button :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+  .zoom {
+    display: flex;
+    gap: 2px;
+    margin-left: var(--u2);
+  }
+  /* Matches button height (44px on mobile) for touch targeting while .rail stays slim. */
+  .track {
+    display: grid;
+    align-items: center;
+    height: var(--strip-button);
+    cursor: pointer;
+    touch-action: none;
+    --segment-gap: 2px;
+    --rail-inset: 3px;
+    --channels: 1;
+    --shown: 1;
+    --first: 0;
+  }
+  /* Draw focus ring on the visible .rail, not the taller touch-target .track. */
+  .track:focus-visible {
+    outline: none;
+  }
+  .track:focus-visible .rail {
+    outline: 2px solid var(--now);
+    outline-offset: 2px;
+  }
+  .rail {
+    position: relative;
+    height: var(--track-height);
+    padding: var(--rail-inset);
+    border: 1px solid var(--track);
+    border-radius: 7px;
+    background: var(--space-0);
+  }
+  .segments {
+    display: flex;
+    gap: var(--segment-gap);
+    height: 100%;
+  }
+  .segments :global(.segment) {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    border-radius: 2px;
+    background: var(--segment);
+    box-shadow: inset 0 0 0 1px var(--line);
+    --light: 0;
+  }
+  .segments :global(.segment[data-shown='true']) {
+    background: var(--segment-shown);
+  }
+  .segments :global(.segment)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--now);
+    box-shadow: 0 0 7px 1px var(--now-glow);
+    mix-blend-mode: var(--glow-blend);
+    opacity: calc(var(--light) * var(--glow-peak));
+  }
+  .segments :global(.segment:hover) {
+    box-shadow: inset 0 0 0 1px var(--ink-3);
+  }
+  /* Transparent fill with border kept so muted channels stay distinct from silent ones in light and dark schemes. */
+  .segments :global(.segment[data-muted='true']) {
+    background: transparent;
+    opacity: 0.7;
+  }
+  .segments :global(.segment[data-solo='true'])::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: var(--ink);
+    z-index: 1;
+  }
+  /* Positioned via transform (not left) to avoid layout shifts (CLS). */
+  .window {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--rail-inset) - var(--segment-gap) / 2);
+    width: calc((100% - 2 * var(--rail-inset) + var(--segment-gap)) * var(--shown) / var(--channels));
+    transform: translateX(calc(100% * var(--first) / var(--shown)));
+    border: 1px solid var(--ink-3);
+    border-radius: 6px;
+    background: var(--window-fill);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+    pointer-events: none;
+    transition: transform var(--press) var(--ease);
+  }
+  .strip-end {
+    display: flex;
+    align-items: center;
+    gap: var(--u2);
+    min-width: 0;
+  }
+  .readout-button {
+    position: relative;
+    width: 32px;
+    height: 32px;
+  }
+  .readout-button :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+  .strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--u4);
+    min-width: 0;
+    padding: 0 var(--u4);
+  }
+  .telemetry {
+    display: flex;
+    gap: 0 var(--u4);
+    font: var(--text-lg) / 1 var(--face-screen);
+    --leading: 1;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .telemetry div {
+    display: flex;
+    gap: 0.4em;
+  }
+  .telemetry dt {
+    color: var(--ink-3);
+    text-transform: uppercase;
+  }
+  .telemetry dd {
+    color: var(--ink-2);
+  }
+  .warning {
+    min-width: 0;
+    padding: var(--u1) var(--u3);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--space-2);
+    color: var(--ink-2);
+    font-size: var(--text-xs);
+  }
+  .welcome {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--u4);
+    padding: var(--u6);
+    text-align: center;
+  }
+  /* Trim empty top/bottom padding inside the square mark SVG. */
+  .welcome-mark {
+    margin: -36px 0 -28px;
+    color: var(--now);
+    filter: drop-shadow(0 0 10px var(--now-glow));
+  }
+  .welcome-mark :global(svg) {
+    width: 128px;
+    height: 128px;
+  }
+  .welcome-mark :global(path) {
+    stroke-width: 1.75;
+  }
+  .welcome h2 {
+    font: var(--text-3xl) / 1 var(--face-screen);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  /* Reserve 3 lines so welcome copy changes do not shift actions below. */
+  .lead {
+    display: grid;
+    align-content: center;
+    min-height: calc(3 * 1.4em);
+    max-width: 34ch;
+    color: var(--ink-2);
+  }
+  .welcome-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--u3);
+  }
+  .keys {
+    margin: var(--u2) 0 0;
+    font: var(--text-md) / 1.2 var(--face-screen);
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+  }
+  /* Even 18px line height keeps the vertically centered welcome block on whole pixels. */
+  .about {
+    margin: var(--u3) 0 0;
+    font-size: var(--text-xs);
+    line-height: 18px;
+    color: var(--ink-3);
+  }
+  .about a {
+    color: var(--ink-2);
+    text-underline-offset: 2px;
+  }
+  .about a:hover {
+    color: var(--ink);
+  }
+  .about a:focus-visible {
+    outline: 2px solid var(--now);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  :global(body[data-dragging='true']) .glass::after {
+    content: '';
+    position: absolute;
+    inset: var(--u3);
+    border: 2px dashed var(--now);
+    border-radius: var(--radius);
+    pointer-events: none;
+  }
+  .order-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--u1);
+    min-width: 0;
+    padding: 0 var(--u1);
+    /* Inset hairline preserves even content-box height for whole-pixel centering. */
+    box-shadow: inset 0 1px 0 var(--line);
+    background: color-mix(in srgb, var(--space-0) 42%, var(--space-1));
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .order-row[data-ready='false'] {
+    visibility: hidden;
+  }
+  .order-row .icon-button {
+    width: var(--strip-button);
+    height: var(--strip-button);
+  }
+  .order-row .icon-button :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+  /* position: relative anchors button offsetLeft for orders-view; stretch + horizontal padding prevent clipping focus rings. */
+  .orders {
+    position: relative;
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    gap: var(--u1);
+    min-width: 0;
+    padding: 0 var(--u1);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  .orders::-webkit-scrollbar {
+    display: none;
+  }
+  .orders :global(.order) {
+    flex: 0 0 auto;
+    display: inline-grid;
+    place-items: center;
+    min-width: 32px;
+    height: 26px;
+    padding: 0 var(--u2);
+    border: 1px solid var(--track);
+    border-radius: 6px;
+    background: var(--space-2);
+    color: var(--ink-2);
+    font: var(--text-md) / 1 var(--face-screen);
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition:
+      background var(--press) var(--ease),
+      border-color var(--press) var(--ease),
+      color var(--press) var(--ease);
+  }
+  .orders :global(.order:hover) {
+    background: var(--space-3);
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+  .orders :global(.order[aria-current='true']) {
+    border-color: var(--now);
+    background: var(--now);
+    color: var(--now-ink);
+    font-weight: 600;
+  }
+  @media (max-width: 639px) {
+    .orders :global(.order) {
+      min-width: 36px;
+      height: 36px;
+    }
+    .keys {
+      display: none;
+    }
+    .glass {
+      margin: 0;
+      border-width: 0 0 1px;
+      border-radius: 0;
+    }
+    .zoom {
+      margin-left: 0;
+    }
+    .strip {
+      padding: 0 var(--u3);
+    }
+    .telemetry {
+      gap: 0 var(--u3);
+      font-size: var(--text-md);
+    }
+    .warning {
+      display: none;
+    }
+    /* Badge replaces the hidden .warning pill on narrow screens. */
+    .readout-button {
+      width: var(--touch);
+      height: var(--touch);
+    }
+    .readout-button.noted::after {
+      content: '';
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--now);
+    }
+  }
+</style>

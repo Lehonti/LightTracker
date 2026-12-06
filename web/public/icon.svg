@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- The app's icon: an amber wave of light over three faint glass lanes and the play band, on a space-black tile.
+       The wave has five strokes, up first, point-symmetric about the tile's center, so it reads as a wave and never as
+       a letter. src/icons/icon-maskable.svg carries the same art on a full-bleed tile; favicon.svg redraws it for a tab. -->
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="42%" r="70%">
+      <stop offset="0" stop-color="#14202b"/>
+      <stop offset="1" stop-color="#05080b"/>
+    </radialGradient>
+    <linearGradient id="lane" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfe3f1" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#cfe3f1" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#cfe3f1" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="9" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect id="tile" width="512" height="512" rx="112" fill="url(#sky)"/>
+  <g id="art">
+    <g fill="url(#lane)">
+      <rect x="132" y="96" width="44" height="320" rx="6"/>
+      <rect x="234" y="96" width="44" height="320" rx="6"/>
+      <rect x="336" y="96" width="44" height="320" rx="6"/>
+    </g>
+    <rect x="96" y="238" width="320" height="36" rx="4" fill="#ffb347" fill-opacity=".14"/>
+    <path d="M96 238h320M96 274h320" stroke="#ffb347" stroke-opacity=".55" stroke-width="3"/>
+    <path id="wave" d="M96 304 160 208 224 304 288 208 352 304 416 208" fill="none" stroke="#ffb347" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+  </g>
+</svg>

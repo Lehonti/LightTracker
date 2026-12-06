@@ -1,0 +1,22 @@
+[package]
+name = "lighttracker-wasm"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[lints]
+workspace = true
+
+[features]
+default = []
+test-trap = []
+
+[dependencies]
+lighttracker-encoders = { version = "0.1.0", path = "../lighttracker-encoders", default-features = false }
+lighttracker-engine = { version = "0.1.0", path = "../lighttracker-engine" }
+wasm-bindgen = "=0.2.130"

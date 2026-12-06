@@ -1,0 +1,111 @@
+---
+import { PRODUCT } from '../lib/product.ts';
+import Mark from '../icons/mark.svg';
+import Icon from './Icon.astro';
+---
+<header class="header">
+  <div class="mark" aria-hidden="true">
+    <Mark />
+  </div>
+  <div class="now-playing">
+    <h1 id="song-title" class="one-line">{PRODUCT.name}</h1>
+    <p id="song-detail" class="detail one-line">{PRODUCT.shortDescription}</p>
+  </div>
+  <div class="actions">
+    <div id="subsongs" class="subsongs" role="group" aria-label="Songs in the file" hidden>
+      <button id="subsong-previous" class="icon-button" type="button" aria-label="The previous song in the file" title="The previous song in the file (,)">
+        <Icon name="left" />
+      </button>
+      <span class="subsong-label" aria-live="polite"><span class="wide-only">Song </span><span id="subsong-number">1</span> of <span id="subsong-count">1</span></span>
+      <button id="subsong-next" class="icon-button" type="button" aria-label="The next song in the file" title="The next song in the file (.)">
+        <Icon name="right" />
+      </button>
+    </div>
+    <button id="add-files-button" class="icon-button" type="button" aria-label="Add files" title="Add files (O)">
+      <Icon name="add-file" />
+    </button>
+    <button id="add-folder-button" class="icon-button wide-only" type="button" aria-label="Add a folder" title="Add a folder (Shift+O)">
+      <Icon name="add-folder" />
+    </button>
+    <button id="export-button" class="icon-button" type="button" aria-label="Export this song" title="Export this song (E)" aria-haspopup="dialog" disabled>
+      <Icon name="export" />
+    </button>
+    <button id="panel-button" class="icon-button wide-only" type="button" aria-label="Playlist" title="Playlist (L)" aria-pressed="true" aria-controls="playlist">
+      <Icon name="playlist" />
+    </button>
+  </div>
+</header>
+
+<style>
+  .header {
+    grid-area: header;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--u3);
+    padding: 0 var(--u3) 0 var(--u4);
+    /* Inset hairline preserves even content-box height for whole-pixel centering. */
+    box-shadow: inset 0 -1px 0 var(--line);
+    background: color-mix(in srgb, var(--space-1) 82%, transparent);
+  }
+  .mark :global(svg) {
+    width: 30px;
+    height: 30px;
+    color: var(--now);
+    filter: drop-shadow(0 0 5px var(--now-glow));
+  }
+  .now-playing {
+    min-width: 0;
+  }
+  h1 {
+    font-size: var(--text-md);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .detail {
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+  }
+  /* Reserve line height when empty so loading a song does not shift the title. */
+  .detail:empty::before {
+    content: '\200b';
+  }
+  .actions {
+    display: flex;
+    gap: var(--u1);
+  }
+  .subsongs {
+    display: flex;
+    align-items: center;
+    padding-right: var(--u2);
+    margin-right: var(--u1);
+    border-right: 1px solid var(--line);
+  }
+  .subsongs[hidden] {
+    display: none;
+  }
+  .subsong-label {
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  @media (max-width: 639px) {
+    .subsongs {
+      padding-right: 0;
+      margin-right: 0;
+      border-right: 0;
+    }
+  }
+  @media (display-mode: window-controls-overlay) {
+    .header {
+      padding-left: max(var(--u4), env(titlebar-area-x, 0px));
+      padding-right: max(var(--u3), calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + var(--u2)));
+      -webkit-app-region: drag;
+    }
+    .actions,
+    .actions button {
+      -webkit-app-region: no-drag;
+    }
+  }
+</style>

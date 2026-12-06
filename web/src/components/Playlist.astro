@@ -1,0 +1,549 @@
+---
+import { STEREO_SEPARATION_STEP } from '../lib/app/state.ts';
+import {
+  MOD_FILTER_HINT,
+  MOD_FILTER_WORDS,
+  INTERPOLATION_WORDS,
+  PLAY_AS_HINT,
+  PLAY_AS_WORDS,
+} from '../lib/app/words.ts';
+import {
+  MOD_FILTERS,
+  DEFAULT_MOD_FILTER,
+  DEFAULT_INTERPOLATION,
+  DEFAULT_PLAY_AS,
+  INTERPOLATION_MODES,
+  PLAY_AS_MODES,
+  STEREO_SEPARATION,
+} from '../lib/engine/protocol.ts';
+import { READ_FORMATS_WORDS } from '../lib/formats.ts';
+import Icon from './Icon.astro';
+
+const { least, neutral, most } = STEREO_SEPARATION;
+---
+<aside class="panel" id="playlist" aria-labelledby="playlist-title">
+  <div class="panel-head">
+    <div class="panel-title">
+      <h2 id="playlist-title">Playlist</h2>
+      <p id="playlist-summary" class="one-line">No songs yet</p>
+    </div>
+    <div class="panel-actions">
+      <button id="shuffle-button" class="icon-button" type="button" aria-label="Shuffle" title="Shuffle" aria-pressed="false">
+        <Icon name="shuffle" />
+      </button>
+      <button id="repeat-button" class="icon-button" type="button" aria-label="Repeat: off" title="Repeat" data-repeat="off" aria-pressed="false">
+        <Icon name="repeat" class="repeat-many" /><Icon name="repeat-one" class="repeat-one" />
+      </button>
+      <button id="panel-add-files" class="icon-button" type="button" aria-label="Add files" title="Add files"><Icon name="add-file" /></button>
+      <!-- Mobile browsers lack folder picking; wide-only frees space on narrow screens. -->
+      <button id="panel-add-folder" class="icon-button wide-only" type="button" aria-label="Add a folder" title="Add a folder"><Icon name="add-folder" /></button>
+      <button id="select-button" class="icon-button" type="button" aria-label="Select songs" title="Select songs" disabled><Icon name="select" /></button>
+      <button id="remove-current-button" class="icon-button" type="button" aria-label="Remove this song" title="Remove this song" disabled><Icon name="remove" /></button>
+      <button id="panel-close" class="icon-button narrow-only" type="button" aria-label="Close the playlist"><Icon name="close" /></button>
+    </div>
+    <div class="selection-bar" id="selection-bar" role="toolbar" aria-label="Selected songs">
+      <p id="selection-count" class="selection-count one-line" role="status">0 selected</p>
+      <button id="select-all-button" class="bar-button" type="button">Select all</button>
+      <button id="selection-export" class="icon-button" type="button" aria-label="Export the selected songs" title="Export the selected songs (E)" aria-haspopup="dialog" disabled>
+        <Icon name="export" />
+      </button>
+      <button id="selection-remove" class="icon-button" type="button" aria-label="Remove the selected songs" title="Remove the selected songs" disabled>
+        <Icon name="remove" />
+      </button>
+      <button id="selection-done" class="bar-button done" type="button">Done</button>
+    </div>
+  </div>
+  <ol class="items" id="playlist-items" aria-labelledby="playlist-title"></ol>
+  <div class="empty">
+    <p>Drop modules or a whole folder anywhere, or add them here.</p>
+    <p class="formats">{READ_FORMATS_WORDS} modules</p>
+  </div>
+  <div class="panel-foot">
+    <label class="foot-label" for="separation">Stereo separation</label>
+    <input id="separation" class="slider" type="range" min={least} max={most} step={STEREO_SEPARATION_STEP} value={neutral} aria-valuetext={`${neutral}%`} />
+    <output id="separation-value" class="foot-value" for="separation" aria-hidden="true">{neutral}%</output>
+    <button id="separation-reset" class="bar-button" type="button" aria-label={`Reset stereo separation to ${neutral}%`} title={`Back to ${neutral}%`} aria-disabled="true">Reset</button>
+    <span id="interpolation-label" class="foot-label">Interpolation</span>
+    <div id="interpolation" class="modes" role="radiogroup" aria-labelledby="interpolation-label">
+      {INTERPOLATION_MODES.map((mode) => (
+        <label class="mode" title={`${INTERPOLATION_WORDS[mode].name}: ${INTERPOLATION_WORDS[mode].sound} (I)`}>
+          <input id={`interpolation-${mode}`} type="radio" name="interpolation" value={mode} checked={mode === DEFAULT_INTERPOLATION} />
+          <span>{INTERPOLATION_WORDS[mode].name}</span>
+        </label>
+      ))}
+    </div>
+    <span id="mod-filter-label" class="foot-label">MOD filter</span>
+    <div id="mod-filter" class="modes" role="radiogroup" aria-labelledby="mod-filter-label" aria-describedby="mod-filter-hint">
+      {MOD_FILTERS.map((model) => (
+        <label class="mode" title={`${MOD_FILTER_WORDS[model]} (F)`}>
+          <input id={`mod-filter-${model}`} type="radio" name="mod-filter" value={model} checked={model === DEFAULT_MOD_FILTER} />
+          <span>{MOD_FILTER_WORDS[model]}</span>
+        </label>
+      ))}
+    </div>
+    <p id="mod-filter-hint" class="foot-hint">{MOD_FILTER_HINT}</p>
+    <span id="play-as-label" class="foot-label">Play as</span>
+    <div id="play-as" class="modes" role="radiogroup" aria-labelledby="play-as-label" aria-describedby="play-as-hint">
+      {PLAY_AS_MODES.map((mode) => (
+        <label class="mode" title={`${PLAY_AS_WORDS[mode]} (C)`}>
+          <input id={`play-as-${mode}`} type="radio" name="play-as" value={mode} checked={mode === DEFAULT_PLAY_AS} />
+          <span>{PLAY_AS_WORDS[mode]}</span>
+        </label>
+      ))}
+    </div>
+    <p id="play-as-hint" class="foot-hint">{PLAY_AS_HINT}</p>
+  </div>
+  <template id="row-template">
+    <li class="row">
+      <button class="row-main" type="button">
+        <span class="index"></span>
+        <span class="check" aria-hidden="true"><Icon name="check" /></span>
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="text"><span class="title one-line"></span><span class="file one-line"></span></span>
+        <span class="length"></span>
+      </button>
+      <span class="grip" aria-hidden="true"><Icon name="grip" /></span>
+      <button class="row-remove icon-button" type="button"><Icon name="close" /></button>
+    </li>
+  </template>
+</aside>
+
+<style>
+  .panel {
+    grid-area: panel;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+    border-left: 1px solid var(--line);
+    background: color-mix(in srgb, var(--space-1) 90%, transparent);
+  }
+  :global(.app[data-panel='closed']) .panel {
+    visibility: hidden;
+  }
+  /* Shared grid track keeps header height fixed when toggling selection bar. */
+  .panel-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--u2);
+    padding: var(--u2) var(--u2) var(--u2) var(--u4);
+    border-bottom: 1px solid var(--line);
+  }
+  .panel-title {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  .selection-bar {
+    grid-area: 1 / 1 / 2 / 3;
+    display: flex;
+    align-items: center;
+    gap: var(--u1);
+    min-width: 0;
+  }
+  .panel:not([data-selecting]) .selection-bar,
+  .panel[data-selecting] .panel-title,
+  .panel[data-selecting] .panel-actions {
+    visibility: hidden;
+  }
+  .selection-count {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+  }
+  .selection-bar .icon-button {
+    width: 40px;
+    height: 40px;
+  }
+  .selection-bar :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+  .bar-button {
+    flex: none;
+    height: 40px;
+    padding: 0 var(--u3);
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background var(--press) var(--ease),
+      border-color var(--press) var(--ease),
+      color var(--press) var(--ease);
+  }
+  .bar-button:hover {
+    background: var(--space-3);
+    color: var(--ink);
+  }
+  .bar-button.done {
+    border-color: var(--track);
+    background: var(--space-2);
+    color: var(--ink);
+  }
+  h2 {
+    font-size: var(--text-md);
+    font-weight: 600;
+  }
+  #playlist-summary {
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+  }
+  .panel-actions {
+    grid-area: 1 / 2;
+    display: flex;
+  }
+  .panel-actions .icon-button {
+    width: 40px;
+    height: 40px;
+  }
+  .panel-actions :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+  #repeat-button:not([data-repeat='one']) :global(.repeat-one),
+  #repeat-button[data-repeat='one'] :global(.repeat-many) {
+    display: none;
+  }
+  .items {
+    padding: var(--u1) 0;
+    list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .items:empty {
+    display: none;
+  }
+  .empty {
+    align-self: start;
+    padding: var(--u6) var(--u4);
+    color: var(--ink-2);
+    text-align: center;
+  }
+  .empty p {
+    margin: 0 0 var(--u2);
+  }
+  .formats {
+    font: var(--text-md) / 1.2 var(--face-screen);
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+  .items:not(:empty) + .empty {
+    display: none;
+  }
+  /* 4.5ch reserves width for "200%" so the slider does not shift as values change. */
+  .panel-foot {
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: auto minmax(64px, 1fr) 4.5ch auto;
+    align-items: center;
+    gap: var(--u1) var(--u2);
+    padding: var(--u1) var(--u2) var(--u2) var(--u4);
+    border-top: 1px solid var(--line);
+  }
+  /* Visually hidden native radios cover each label to keep arrow-key and screen-reader semantics. */
+  .modes {
+    grid-column: 2 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px solid var(--track);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .mode {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 32px;
+    padding: 0 var(--u2);
+    background: var(--space-1);
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background var(--press) var(--ease),
+      color var(--press) var(--ease);
+  }
+  .mode + .mode {
+    border-left: 1px solid var(--track);
+  }
+  .mode input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .mode:hover {
+    background: var(--space-3);
+    color: var(--ink);
+  }
+  .mode:has(input:checked) {
+    background: var(--space-3);
+    box-shadow: inset 0 0 0 1px var(--ink);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .mode:has(input:focus-visible) {
+    outline: 2px solid var(--now);
+    outline-offset: -2px;
+  }
+  #play-as {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .foot-hint {
+    grid-column: 2 / -1;
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+    text-wrap: balance;
+  }
+  .foot-label {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .foot-value {
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: var(--ink);
+  }
+  /* Must stay after .bar-button:hover (equal specificity) so disabled Reset stays unhighlighted. */
+  .bar-button[aria-disabled='true'] {
+    background: transparent;
+    color: var(--ink-3);
+    cursor: default;
+    opacity: 0.55;
+  }
+  :global(.row) {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 52px;
+    /* Prevent text selection on Shift-click and iOS callout on long-press. */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  :global(.row-main) {
+    display: grid;
+    grid-template-columns: 2.6em minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--u2);
+    min-height: 52px;
+    padding: var(--u1) var(--u2) var(--u1) var(--u4);
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+  }
+  :global(.row):hover {
+    background: var(--space-2);
+  }
+  :global(.row .index),
+  :global(.row .length) {
+    font: var(--text-lg) / 1 var(--face-screen);
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+  :global(.row .length) {
+    grid-column: 3;
+    color: var(--ink-2);
+  }
+  :global(.row .index),
+  :global(.row .eq) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  :global(.row .eq) {
+    display: none;
+    align-items: flex-end;
+    gap: 2px;
+    height: 14px;
+  }
+  :global(.row .eq i) {
+    width: 3px;
+    height: 100%;
+    border-radius: 1px;
+    background: var(--now);
+    transform-origin: bottom;
+    animation: eq 0.9s var(--ease) infinite alternate;
+  }
+  :global(.row .eq i:nth-child(2)) {
+    animation-duration: 0.62s;
+    animation-delay: -0.3s;
+  }
+  :global(.row .eq i:nth-child(3)) {
+    animation-duration: 0.77s;
+    animation-delay: -0.5s;
+  }
+  @keyframes eq {
+    from {
+      transform: scaleY(0.25);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+  :global(.app[data-transport='playing'] .row[data-state='current'] .eq) {
+    display: flex;
+  }
+  :global(.app[data-transport='playing'] .row[data-state='current'] .index) {
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.row .eq i) {
+      animation: none;
+    }
+    :global(.row .eq i:nth-child(1)) {
+      transform: scaleY(0.6);
+    }
+    :global(.row .eq i:nth-child(3)) {
+      transform: scaleY(0.4);
+    }
+  }
+  :global(.row .text) {
+    grid-column: 2;
+    display: grid;
+    min-width: 0;
+  }
+  :global(.row .file) {
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+  }
+  :global(.row[data-state='current'])::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--now);
+    box-shadow: 0 0 8px var(--now-glow);
+  }
+  :global(.row[data-state='current'] .title),
+  :global(.row[data-state='current'] .index) {
+    color: var(--now);
+  }
+  :global(.row[data-state='failed'] .title) {
+    color: var(--ink-3);
+    text-decoration: line-through;
+  }
+  :global(.row .grip) {
+    color: var(--ink-3);
+    cursor: grab;
+    padding: 0 var(--u1);
+  }
+  :global(.row .grip svg) {
+    width: 18px;
+    height: 18px;
+  }
+  @media (hover: hover) {
+    :global(.row:not(:hover, :focus-within) .row-remove) {
+      opacity: 0;
+    }
+  }
+  :global(.row .check) {
+    grid-column: 1;
+    grid-row: 1;
+    display: none;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--ink-3);
+    border-radius: 5px;
+    color: transparent;
+  }
+  :global(.row .check svg) {
+    width: 16px;
+    height: 16px;
+  }
+  .panel[data-selecting] :global(.row .check) {
+    display: grid;
+  }
+  .panel[data-selecting] :global(.row .index),
+  .panel[data-selecting] :global(.row .eq),
+  .panel[data-selecting] :global(.row .grip),
+  .panel[data-selecting] :global(.row .row-remove) {
+    visibility: hidden;
+  }
+  :global(.row[data-selected]) {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+  :global(.row[data-selected]):hover {
+    background: color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+  :global(.row[data-selected] .check) {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--space-1);
+  }
+  :global(.row[data-drop='before'])::after,
+  :global(.row[data-drop='after'])::after {
+    content: '';
+    position: absolute;
+    left: var(--u2);
+    right: var(--u2);
+    height: 2px;
+    background: var(--now);
+  }
+  :global(.row[data-drop='before'])::after {
+    top: -1px;
+  }
+  :global(.row[data-drop='after'])::after {
+    bottom: -1px;
+  }
+  @media (max-width: 1023px) {
+    .panel {
+      position: fixed;
+      z-index: 20;
+      top: var(--header);
+      right: 0;
+      bottom: 0;
+      width: min(var(--panel), 92vw);
+      box-shadow: var(--shadow);
+      transition: transform var(--slide) var(--ease);
+    }
+    /* Opaque background prevents dock controls underneath from bleeding through. */
+    .panel-foot {
+      background: var(--space-1);
+    }
+    :global(.app[data-panel='closed']) .panel {
+      transform: translateX(100%);
+      transition:
+        transform var(--slide) var(--ease),
+        visibility 0s linear var(--slide);
+    }
+  }
+  @media (max-width: 639px) {
+    .panel {
+      top: auto;
+      left: 0;
+      width: auto;
+      height: min(72dvh, 640px);
+      border-left: 0;
+      border-top: 1px solid var(--line-strong);
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    :global(.app[data-panel='closed']) .panel {
+      transform: translateY(100%);
+    }
+    .panel-foot {
+      padding-bottom: calc(var(--u2) + env(safe-area-inset-bottom));
+    }
+    .mode {
+      min-height: var(--touch);
+    }
+  }
+</style>

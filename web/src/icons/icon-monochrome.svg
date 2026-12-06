@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- The monochrome silhouette of public/icon.svg for themed launcher icons (Android 13+ themed icons, taskbar badges):
+       transparent ground with no tile, only white (#ffffff) shapes whose alpha channel the system tints, all inside the
+       centered circle of radius 40%. Rendered to icon-monochrome-512.png by scripts/icons.ts. -->
+  <defs>
+    <linearGradient id="lane" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#ffffff" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g id="art">
+    <g fill="url(#lane)">
+      <rect x="132" y="96" width="44" height="320" rx="6"/>
+      <rect x="234" y="96" width="44" height="320" rx="6"/>
+      <rect x="336" y="96" width="44" height="320" rx="6"/>
+    </g>
+    <rect x="96" y="238" width="320" height="36" rx="4" fill="#ffffff" fill-opacity=".14"/>
+    <path d="M96 238h320M96 274h320" stroke="#ffffff" stroke-opacity=".55" stroke-width="3"/>
+    <path id="wave" d="M96 304 160 208 224 304 288 208 352 304 416 208" fill="none" stroke="#ffffff" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

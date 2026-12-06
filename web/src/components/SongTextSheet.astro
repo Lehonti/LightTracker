@@ -1,0 +1,74 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog id="song-text-sheet" class="sheet" aria-labelledby="song-text-title">
+  <div class="sheet-head">
+    <div class="heading">
+      <h2 id="song-text-title">Song text</h2>
+      <p id="song-text-origin" class="origin"></p>
+    </div>
+    <button id="song-text-close" class="icon-button" type="button" aria-label="Close" title="Close (Esc)"><Icon name="close" /></button>
+  </div>
+  <section id="song-text-message-part" class="part" aria-labelledby="song-text-message-title" hidden>
+    <h3 id="song-text-message-title">Message</h3>
+    <pre id="song-text-message" class="lines"></pre>
+  </section>
+  <section id="song-text-instruments-part" class="part" aria-labelledby="song-text-instruments-title" hidden>
+    <h3 id="song-text-instruments-title">Instruments</h3>
+    <ol id="song-text-instruments" class="names"></ol>
+  </section>
+  <section id="song-text-notes-part" class="part" aria-labelledby="song-text-notes-title" hidden>
+    <h3 id="song-text-notes-title">Plays otherwise than written</h3>
+    <ul id="song-text-notes" class="notes"></ul>
+  </section>
+  <p id="song-text-none" class="none" hidden>The file names no instrument and holds no message.</p>
+</dialog>
+
+<style>
+  .heading {
+    min-width: 0;
+  }
+  .origin {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+  /* Monospace + pre-wrap preserves ASCII art and column spacing in tracker greetings. */
+  .lines,
+  .names {
+    margin: 0;
+    padding: 0;
+    font: var(--text-lg) / round(1.2em, 1px) var(--face-screen);
+    --leading: 1.2;
+    color: var(--ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .names {
+    list-style: none;
+    display: grid;
+  }
+  .names :global(li) {
+    display: grid;
+    grid-template-columns: 3ch minmax(0, 1fr);
+    gap: var(--u2);
+  }
+  .names :global(.number) {
+    color: var(--ink-3);
+  }
+  .names :global(.sample) {
+    padding-left: 2ch;
+    color: var(--ink-2);
+  }
+  .notes {
+    display: grid;
+    gap: var(--u1);
+    margin: 0;
+    padding-left: 1.2em;
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+  .none {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+</style>

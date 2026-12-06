@@ -3,6 +3,8 @@ resolver = "3"
 members = [
     "crates/lighttracker-engine",
     "crates/lighttracker-wav",
+    "crates/lighttracker-encoders",
+    "crates/lighttracker-wasm",
     "crates/lighttracker-fixtures",
 ]
 
@@ -42,6 +44,29 @@ lto = true
 codegen-units = 1
 panic = "abort"
 overflow-checks = true
+
+# wasmi interprets the web page's Ogg Vorbis encoder (lighttracker-encoders); built unoptimized it runs at a small
+# fraction of realtime, so the dev profile builds it and its parts as the release profiles do (its tail-call dispatch
+# needs optimization without debug assertions). Release profiles are unchanged.
+[profile.dev.package.wasmi]
+opt-level = 3
+debug-assertions = false
+
+[profile.dev.package.wasmi_core]
+opt-level = 3
+debug-assertions = false
+
+[profile.dev.package.wasmi_ir]
+opt-level = 3
+debug-assertions = false
+
+[profile.dev.package.wasmi_collections]
+opt-level = 3
+debug-assertions = false
+
+[profile.dev.package.wasmparser]
+opt-level = 3
+debug-assertions = false
 
 [profile.program]
 inherits = "release"

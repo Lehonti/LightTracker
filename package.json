@@ -1,0 +1,38 @@
+{
+  "name": "lighttracker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lehonti/LightTracker.git"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "node --env-file=web/.env node_modules/astro/bin/astro.mjs dev --root web",
+    "build": "npm run wasm:shipped && node --env-file=web/.env node_modules/astro/bin/astro.mjs build --root web",
+    "preview": "node --env-file=web/.env node_modules/astro/bin/astro.mjs preview --root web",
+    "check": "node --env-file=web/.env node_modules/astro/bin/astro.mjs check --root web",
+    "wasm:shipped": "node scripts/build-wasm-shipped.ts",
+    "typecheck": "npm run wasm:shipped && tsc --noEmit -p web/tsconfig.json && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p web/tsconfig.sw.json",
+    "test": "npm run wasm:shipped && cargo run --locked -p lighttracker-fixtures --profile program -- all target && node --test --test-reporter=dot \"web/src/**/*.test.ts\" \"test/**/*.test.ts\"",
+    "e2e": "node test/e2e/smoke.ts && node test/e2e/offline.ts",
+    "icons": "node scripts/icons.ts",
+    "demo": "cargo run --locked -p lighttracker-fixtures -- demo web/public/demo.xm",
+    "screenshots": "node scripts/screenshots.ts"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@fontsource-variable/space-grotesk": "5.3.0",
+    "@fontsource/vt323": "5.3.0",
+    "@types/node": "22.20.5",
+    "astro": "7.4.12",
+    "fast-check": "4.10.2",
+    "playwright": "1.63.0",
+    "typescript": "6.0.3",
+    "wasm-media-encoders": "0.7.0"
+  }
+}

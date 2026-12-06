@@ -1,0 +1,66 @@
+---
+import AddFile from '../icons/add-file.svg';
+import AddFolder from '../icons/add-folder.svg';
+import Check from '../icons/check.svg';
+import Close from '../icons/close.svg';
+import Export from '../icons/export.svg';
+import Grip from '../icons/grip.svg';
+import Keyboard from '../icons/keyboard.svg';
+import Left from '../icons/left.svg';
+import Minus from '../icons/minus.svg';
+import Muted from '../icons/muted.svg';
+import Next from '../icons/next.svg';
+import Pause from '../icons/pause.svg';
+import Play from '../icons/play.svg';
+import Playlist from '../icons/playlist.svg';
+import Plus from '../icons/plus.svg';
+import Previous from '../icons/previous.svg';
+import Remove from '../icons/remove.svg';
+import RepeatOne from '../icons/repeat-one.svg';
+import Repeat from '../icons/repeat.svg';
+import Right from '../icons/right.svg';
+import Select from '../icons/select.svg';
+import Shuffle from '../icons/shuffle.svg';
+import Stop from '../icons/stop.svg';
+import Text from '../icons/text.svg';
+import Volume from '../icons/volume.svg';
+
+const ICONS = {
+  'add-file': AddFile,
+  'add-folder': AddFolder,
+  check: Check,
+  close: Close,
+  export: Export,
+  grip: Grip,
+  keyboard: Keyboard,
+  left: Left,
+  minus: Minus,
+  muted: Muted,
+  next: Next,
+  pause: Pause,
+  play: Play,
+  playlist: Playlist,
+  plus: Plus,
+  previous: Previous,
+  remove: Remove,
+  'repeat-one': RepeatOne,
+  repeat: Repeat,
+  right: Right,
+  select: Select,
+  shuffle: Shuffle,
+  stop: Stop,
+  text: Text,
+  volume: Volume,
+} as const;
+
+type IconName = keyof typeof ICONS;
+
+interface Props {
+  name: IconName;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+const Svg = ICONS[name];
+---
+<Svg aria-hidden="true" focusable="false" class={className} />

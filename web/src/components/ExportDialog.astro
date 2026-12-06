@@ -1,0 +1,270 @@
+---
+import { FORMATS, FORMAT_TABLE } from '../lib/export/job.ts';
+---
+<dialog id="export-dialog" class="export" aria-labelledby="export-title" data-step="choosing">
+  <h2 id="export-title">Export</h2>
+  <div class="steps">
+    <div class="choosing">
+      <div id="export-channels" class="channels-choice" role="group" aria-label="Channels" hidden>
+        <button id="export-channels-all" class="channels-option" type="button" aria-pressed="true">All channels</button>
+        <button id="export-channels-unmuted" class="channels-option" type="button" aria-pressed="false">Without muted</button>
+      </div>
+      <div class="choices" role="group" aria-label="Formats">
+        {
+          FORMATS.map((format) => (
+            <button id={`export-choice-${format}`} class="choice" type="button">
+              <span class="choice-name">{FORMAT_TABLE[format].name}</span>
+              <span class="choice-line">{FORMAT_TABLE[format].line}</span>
+              <span class="choice-size" id={`export-size-${format}`} />
+            </button>
+          ))
+        }
+      </div>
+      <p id="export-separation" class="listening-note" hidden></p>
+      <p id="export-interpolation" class="listening-note" hidden></p>
+      <p id="export-mod-filter" class="listening-note" hidden></p>
+      <p id="export-play-as" class="listening-note" hidden></p>
+    </div>
+    <div class="progress">
+      <p class="progress-line"><span id="export-format" class="progress-format"></span><span id="export-percent" class="progress-percent">0%</span></p>
+      <progress id="export-bar" max="1" value="0" aria-labelledby="export-format"></progress>
+      <p class="progress-name" id="export-name"></p>
+    </div>
+    <p class="reason" id="export-reason" role="alert"></p>
+  </div>
+  <div class="actions">
+    <button id="export-dismiss" class="text-button" type="button">Cancel</button>
+  </div>
+</dialog>
+
+<style>
+  .export {
+    width: min(540px, calc(100vw - 2 * var(--u4)));
+    max-width: none;
+    max-height: calc(100dvh - 2 * var(--u4));
+    padding: var(--u6);
+    overflow: auto;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--space-2);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    --enter-transform: translateY(var(--u3));
+    --enter-opacity: 0;
+  }
+  .export[open] {
+    display: grid;
+    gap: var(--u4);
+    animation: export-in var(--slide) var(--ease);
+  }
+  .export::backdrop {
+    background: var(--scrim);
+  }
+  .export[open]::backdrop {
+    animation: scrim-in var(--slide) var(--ease);
+  }
+  @keyframes export-in {
+    from {
+      opacity: var(--enter-opacity);
+      transform: var(--enter-transform);
+    }
+  }
+  @keyframes scrim-in {
+    from {
+      opacity: 0;
+    }
+  }
+  h2 {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  /* Shared grid cell keeps dialog size fixed across steps (tallest step sets height). */
+  .steps {
+    display: grid;
+  }
+  .steps > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  .export:not([data-step='choosing']) .choosing,
+  .export:not([data-step='rendering']) .progress,
+  .export:not([data-step='failed']) .reason {
+    visibility: hidden;
+  }
+  .choosing {
+    display: grid;
+    gap: var(--u3);
+  }
+  .channels-choice {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--u2);
+  }
+  .channels-choice[hidden] {
+    display: none;
+  }
+  .listening-note {
+    font-size: var(--text-sm);
+    line-height: round(1.35em, 1px);
+    color: var(--ink-2);
+  }
+  .channels-option {
+    min-height: 38px;
+    padding: 0 var(--u3);
+    border: 1px solid var(--track);
+    border-radius: var(--radius);
+    background: var(--space-1);
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background var(--press) var(--ease),
+      border-color var(--press) var(--ease),
+      color var(--press) var(--ease);
+  }
+  .channels-option:hover:not(:disabled) {
+    background: var(--space-3);
+    border-color: var(--ink-3);
+    color: var(--ink);
+  }
+  .channels-option[aria-pressed='true'] {
+    background: var(--space-3);
+    border-color: var(--ink);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .channels-option:disabled {
+    color: var(--ink-3);
+    opacity: 0.55;
+    cursor: default;
+  }
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--u3);
+  }
+  .choice {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--u1);
+    min-height: 116px;
+    padding: var(--u3) var(--u4);
+    border: 1px solid var(--track);
+    border-radius: var(--radius);
+    background: var(--space-1);
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background var(--press) var(--ease),
+      border-color var(--press) var(--ease),
+      transform var(--press) var(--ease);
+  }
+  .choice:hover {
+    background: var(--space-3);
+    border-color: var(--ink-3);
+  }
+  .choice:active {
+    transform: scale(0.98);
+  }
+  .choice-name {
+    font-size: var(--text-md);
+    font-weight: 600;
+  }
+  .choice-line {
+    font-size: var(--text-sm);
+    line-height: round(1.35em, 1px);
+    color: var(--ink-2);
+  }
+  .choice-size {
+    font: var(--text-lg) / 1 var(--face-screen);
+    letter-spacing: 0.04em;
+    color: var(--ink-2);
+  }
+  .progress,
+  .reason {
+    align-self: center;
+  }
+  .progress {
+    display: grid;
+    gap: var(--u3);
+  }
+  .progress-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--u3);
+  }
+  .progress-format {
+    font-weight: 600;
+  }
+  .progress-name {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+  .progress-percent {
+    font: var(--text-3xl) / 1 var(--face-screen);
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  progress {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 6px;
+    border: 0;
+    border-radius: 3px;
+    background: var(--track);
+    color: var(--ink);
+    overflow: hidden;
+  }
+  progress::-webkit-progress-bar {
+    border-radius: 3px;
+    background: var(--track);
+  }
+  progress::-webkit-progress-value {
+    border-radius: 3px;
+    background: var(--ink);
+  }
+  progress::-moz-progress-bar {
+    border-radius: 3px;
+    background: var(--ink);
+  }
+  .reason {
+    color: var(--alert);
+  }
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+  @media (max-width: 639px) {
+    .export {
+      width: 100%;
+      max-height: min(88dvh, 720px);
+      margin: auto 0 0;
+      padding: var(--u4) var(--u4) calc(var(--u4) + env(safe-area-inset-bottom));
+      border-width: 1px 0 0;
+      border-radius: var(--radius) var(--radius) 0 0;
+      --enter-transform: translateY(100%);
+      --enter-opacity: 1;
+    }
+    .channels-option {
+      min-height: var(--touch);
+    }
+    .choices {
+      gap: var(--u2);
+    }
+    .choice {
+      min-height: 128px;
+      padding: var(--u3);
+    }
+    .actions .text-button {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+</style>

@@ -1,0 +1,29 @@
+truncated	repair	The file ends inside pattern 1: what is missing plays as silence
+shortHeader	repair	Instrument 1 has a header of 30 bytes, shorter than its fields: the rest read as 0
+orderOutOfRange	repair	Order 2 names pattern 7, which the file lacks: it plays as an empty pattern
+restartOutOfRange	repair	The restart order 9 lies past the song's end: the song restarts from its first order
+speedOutOfRange	repair	Speed 0 is out of range: the tracker's default plays
+tempoOutOfRange	repair	Tempo 20 is out of range: the tracker's default plays
+globalVolumeOutOfRange	repair	Global volume 70 is out of range: 64 plays
+keymapOutOfRange	repair	Instrument 1: 3 notes name a sample it lacks and play its first
+vibratoTypeOutOfRange	repair	Instrument 1: auto-vibrato type 5 plays as a sine
+envelopePointsOutOfRange	repair	Instrument 1: its volume envelope keeps 12 of its 13 points
+envelopeValueOutOfRange	repair	Instrument 1: 2 points of its panning envelope out of range play at an end of the range
+envelopeSustainOutOfRange	unplayed	Instrument 1: its volume envelope's sustain point lies past its end: it does not sustain
+envelopeLoopOutOfRange	unplayed	Instrument 1: its volume envelope's loop is out of range: it does not loop
+sampleVolumeOutOfRange	repair	Instrument 1 sample 1: volume 70 plays at 64
+sampleLoopOutOfRange	repair	Instrument 1 sample 1: its loop runs past its end or is too short: cut to the sample, or not played
+sampleRateOutOfRange	repair	Instrument 1 sample 1: rate 70000 Hz is out of range: the tracker's reading plays
+samplePacked	unplayed	Instrument 1 sample 1 is stored packed or as an FM patch, which this player does not read: it is silent
+oplSilent	unplayed	Instrument 1 is of a type Scream Tracker 3 does not define: it is silent
+noteOutOfRange	unplayed	Pattern 0: 1 note past B-7 plays no note
+notePastModRange	repair	Pattern 0: 1 note outside the 3-octave MOD range plays held within them
+volumeOutOfRange	repair	Pattern 0: 1 volume above 64 plays at 64
+effectNotPlayed	unplayed	Pattern 0: 1 effect not played
+volumeNotPlayed	unplayed	Pattern 0: 1 volume not played
+impulseValueOutOfRange	repair	Instrument 1: pitch-pan separation -40 plays at -32
+envelopeLoopCut	repair	Instrument 1: its pitch envelope's sustain loop ends before it starts or past its last point: it is cut to its points
+sampleCountOutOfRange	unplayed	The file holds 300 samples: this player reads the first 255 and plays none past them
+patternRowsOutOfRange	repair	Pattern 0's row count 2000 is out of range: it plays as 64 empty rows
+patternRowLeftOut	unplayed	Pattern 0 has 1024 rows: this player plays the first 1023
+cellsPastLastChannel	unplayed	Pattern 0: 1 cell past channel 64 not played

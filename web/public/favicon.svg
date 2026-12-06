@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- The app's icon redrawn for a browser tab's 16 and 32 pixels, where icon.svg's lanes, band and glow turn to mud:
+       the same five-stroke wave, bolder, on a plain tile. -->
+  <rect width="32" height="32" rx="7" fill="#0a1117"/>
+  <path id="wave" d="M4.5 19.45 9.1 12.55 13.7 19.45 18.3 12.55 22.9 19.45 27.5 12.55" fill="none" stroke="#ffb347" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

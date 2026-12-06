@@ -1,0 +1,87 @@
+---
+import { SHEET } from '../lib/app/keys.ts';
+import Icon from './Icon.astro';
+
+// VT323 lacks non-ASCII symbols (arrows, minus); fall back to the UI font.
+const isSymbol = (cap: string): boolean => /^[^\u0020-\u007e]$/u.test(cap);
+---
+<dialog id="keys-sheet" class="sheet" aria-labelledby="keys-title">
+  <div class="sheet-head">
+    <h2 id="keys-title">Keys</h2>
+    <button id="keys-close" class="icon-button" type="button" aria-label="Close" title="Close (Esc)"><Icon name="close" /></button>
+  </div>
+  <div class="groups">
+    {
+      SHEET.map((group) => (
+        <section class="group">
+          <h3>{group.title}</h3>
+          <dl>
+            {group.rows.map((row) => (
+              <div class="row">
+                <dt>{row.caps.map((cap) => (cap === '…' ? <span class="run">…</span> : <kbd class:list={[{ symbol: isSymbol(cap) }]}>{cap}</kbd>))}</dt>
+                <dd>{row.does}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))
+    }
+  </div>
+</dialog>
+
+<style>
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: var(--u6) var(--u6);
+  }
+  dl {
+    display: grid;
+    gap: var(--u1);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 9.5em minmax(0, 1fr);
+    align-items: start;
+    gap: var(--u3);
+  }
+  dt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--u1);
+  }
+  dd {
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+    /* Aligns the first 18px line with the 24px kbd height. */
+    padding-top: 3px;
+  }
+  kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    height: 24px;
+    min-width: 28px;
+    padding: 0 6px 1px;
+    border: 1px solid var(--line-strong);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: var(--space-1);
+    color: var(--ink);
+    font: var(--text-lg) / 18px var(--face-screen);
+  }
+  kbd.symbol {
+    font: 500 var(--text-sm) / 14px var(--face-ui);
+  }
+  .run {
+    color: var(--ink-3);
+    font: var(--text-lg) / 18px var(--face-screen);
+  }
+  @media (max-width: 639px) {
+    .row {
+      grid-template-columns: 8.5em minmax(0, 1fr);
+    }
+  }
+</style>

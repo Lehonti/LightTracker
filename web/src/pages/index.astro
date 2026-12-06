@@ -1,0 +1,94 @@
+---
+import { Font } from 'astro:assets';
+import Dock from '../components/Dock.astro';
+import ExportDialog from '../components/ExportDialog.astro';
+import Header from '../components/Header.astro';
+import KeysSheet from '../components/KeysSheet.astro';
+import SongTextSheet from '../components/SongTextSheet.astro';
+import Playlist from '../components/Playlist.astro';
+import Screen from '../components/Screen.astro';
+import { FILE_INPUT_ACCEPT } from '../lib/formats.ts';
+import { APPLE_TOUCH_ICON } from '../lib/icons.ts';
+import { GROUND, PRODUCT } from '../lib/product.ts';
+import '../styles/global.css';
+
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={PRODUCT.description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={PRODUCT.name} />
+    <meta property="og:description" content={PRODUCT.description} />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content={GROUND.dark} media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content={GROUND.light} media="(prefers-color-scheme: light)" />
+    <link rel="manifest" href={`${base}manifest.webmanifest`} />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={`${base}${APPLE_TOUCH_ICON.file}`} />
+    <title>{PRODUCT.name}</title>
+    <Font cssVariable="--font-ui" preload />
+    <Font cssVariable="--font-screen" preload />
+  </head>
+  <body>
+    <div class="app" id="app" data-panel="open">
+      <Header />
+      <Screen />
+      <Playlist />
+      <Dock />
+    </div>
+    <ExportDialog />
+    <KeysSheet />
+    <SongTextSheet />
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+      <span id="toast-text"></span>
+      <button id="toast-action" class="toast-action" type="button" hidden></button>
+    </div>
+    <input id="files-input" type="file" multiple accept={FILE_INPUT_ACCEPT} hidden />
+    <input id="folder-input" type="file" hidden />
+    <script>
+      import '../scripts/main.ts';
+    </script>
+  </body>
+</html>
+
+<style>
+  .toast {
+    position: fixed;
+    z-index: 30;
+    left: 50%;
+    bottom: calc(112px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: var(--u3);
+    max-width: calc(100vw - 2 * var(--u4));
+    padding: var(--u2) var(--u2) var(--u2) var(--u4);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--space-2);
+    box-shadow: var(--shadow);
+    font-size: var(--text-sm);
+  }
+  .toast-action {
+    min-height: 36px;
+    padding: 0 var(--u3);
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--now);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .toast-action:hover {
+    background: var(--now-soft);
+  }
+  @media (max-width: 639px) {
+    .toast {
+      bottom: calc(148px + env(safe-area-inset-bottom));
+    }
+  }
+</style>

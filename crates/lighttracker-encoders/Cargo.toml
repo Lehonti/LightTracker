@@ -1,0 +1,24 @@
+[package]
+name = "lighttracker-encoders"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+libm = { version = "=0.2.16", default-features = false }
+lighttracker-wav = { version = "0.1.0", path = "../lighttracker-wav" }
+wasmi = { version = "=2.0.4", default-features = false, features = ["auto-dispatch", "validate"], optional = true }
+
+[features]
+default = ["vorbis"]
+# Ogg Vorbis through the page's own ogg.wasm (vendor/), for builds that take a prebuilt WebAssembly module.
+vorbis = ["dep:wasmi"]
+
+[[test]]
+name = "encode_parity"
+harness = false
+
+[lints]
+workspace = true
