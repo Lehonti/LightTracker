@@ -1,0 +1,6 @@
+# Keep LF line endings for desktop data and packaging text files compared byte-for-byte in tests.
+data/** text eol=lf
+packaging/** text eol=lf
+*.png binary
+*.wasm binary
+*.xm binary

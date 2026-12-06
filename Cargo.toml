@@ -1,0 +1,53 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/lighttracker-engine",
+    "crates/lighttracker-fixtures",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+license = "MIT"
+repository = "https://github.com/Lehonti/LightTracker"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+indexing_slicing = "deny"
+float_cmp = "deny"                   # compare within a stated tolerance, or by total order
+wildcard_enum_match_arm = "deny"
+as_conversions = "deny"              # From / TryFrom make lossy conversions explicit
+await_holding_lock = "deny"
+await_holding_refcell_ref = "deny"
+dbg_macro = "deny"
+print_stdout = "deny"                # logs through `tracing`; answers through a locked `stdout`, never `println!`, which panics on a closed pipe
+missing_errors_doc = "deny"
+missing_panics_doc = "deny"
+allow_attributes = "deny"           # suppress with #[expect], never #[allow]
+allow_attributes_without_reason = "deny"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+overflow-checks = true
+
+[profile.program]
+inherits = "release"
+opt-level = 3
+panic = "unwind"
+
+[profile.library]
+inherits = "release"
+opt-level = 3
+panic = "unwind"

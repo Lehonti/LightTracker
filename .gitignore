@@ -1,0 +1,9 @@
+node_modules/
+web/dist/
+web/.astro/
+/target
+# make dist
+/lighttracker-*.tar.gz
+/dist-stage/
+# Flatpak: flatpak-builder's state
+/.flatpak-builder/

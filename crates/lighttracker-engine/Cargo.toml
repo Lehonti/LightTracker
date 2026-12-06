@@ -1,0 +1,48 @@
+[package]
+name = "lighttracker-engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[features]
+test-api = []
+
+[dependencies]
+libm = { version = "0.2.16", default-features = false }
+
+[dev-dependencies]
+cap = { version = "0.1.2", features = ["stats"] }
+
+[[test]]
+name = "alloc_bounds"
+harness = false
+
+[[test]]
+name = "audio_zero_alloc"
+harness = false
+
+[[test]]
+name = "panic_totality"
+harness = false
+
+[[test]]
+name = "cross_target_digests"
+harness = false
+
+[[test]]
+name = "recognition_zero_alloc"
+harness = false
+
+[[test]]
+name = "recognition_property"
+harness = false
+
+[[test]]
+name = "impulse_audio_zero_alloc"
+harness = false
+required-features = ["test-api"]
+
+[lints]
+workspace = true
