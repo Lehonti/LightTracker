@@ -1,0 +1,9 @@
+version=4
+# The release's source tarball, repacked as +dfsg without debian/copyright's Files-Excluded, and its vendor tarball
+# as the vendor component, from the files the GitHub release carries.
+opts="searchmode=plain,repacksuffix=+dfsg,dversionmangle=auto" \
+  https://api.github.com/repos/Lehonti/LightTracker/releases?per_page=50 \
+  https://github.com/Lehonti/LightTracker/releases/download/v[\d.]+/lighttracker-(\d[\d.]*)\.tar\.gz
+opts="searchmode=plain,component=vendor" \
+  https://api.github.com/repos/Lehonti/LightTracker/releases?per_page=50 \
+  https://github.com/Lehonti/LightTracker/releases/download/v[\d.]+/lighttracker-(\d[\d.]*)-vendor\.tar\.gz same

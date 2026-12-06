@@ -1,0 +1,6 @@
+usr/bin/lighttracker-gtk
+usr/share/man/man1/lighttracker-gtk.1
+usr/share/applications/io.github.lehonti.LightTracker.desktop
+usr/share/metainfo/io.github.lehonti.LightTracker.metainfo.xml
+usr/share/mime/packages/io.github.lehonti.LightTracker.xml
+usr/share/icons/hicolor/scalable/apps/io.github.lehonti.LightTracker.svg

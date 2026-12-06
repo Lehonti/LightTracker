@@ -1,0 +1,4 @@
+usr/lib/*/liblighttracker_c.so
+usr/lib/*/liblighttracker_c.a
+usr/lib/*/pkgconfig/lighttracker-c.pc
+usr/include/lighttracker.h

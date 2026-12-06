@@ -1,0 +1,11 @@
+# Only what building the web player reads goes into the image's build: tests, non-build scripts,
+# local builds, and packaging stay out.
+.git
+.github
+web/.astro
+node_modules
+web/dist
+target
+scripts/*
+!scripts/build-wasm-shipped.ts
+test

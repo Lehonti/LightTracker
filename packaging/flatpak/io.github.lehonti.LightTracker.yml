@@ -1,0 +1,46 @@
+# LightTracker's desktop player for Flatpak, with the command-line tool beside it:
+#
+#   node scripts/flatpak.ts sources > packaging/flatpak/cargo-sources.json
+#   flatpak-builder --user --install --force-clean target/flatpak packaging/flatpak/io.github.lehonti.LightTracker.yml
+#   flatpak run io.github.lehonti.LightTracker
+#   flatpak run --command=lighttracker io.github.lehonti.LightTracker --help
+#
+# It builds the commit checked out here (git's HEAD, not the working tree). Flathub's copy of this file names the
+# release instead, the project's repository at the release's tag and commit (`node scripts/flatpak.ts flathub <commit>`).
+# Every crate comes from cargo-sources.json, so the build runs offline; Ogg Vorbis export is left out
+# (VORBIS=0), as Flathub builds from source and its encoder is a prebuilt WebAssembly module. The
+# player's MPRIS name is the app ID's own, which the sandbox lets it take without a permission.
+id: io.github.lehonti.LightTracker
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: lighttracker-gtk
+finish-args:
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  - --socket=pulseaudio
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    CARGO_HOME: /run/build/lighttracker/cargo
+    CARGO_NET_OFFLINE: 'true'
+cleanup:
+  - /share/man
+  - /share/bash-completion
+  - /share/zsh
+  - /share/fish
+modules:
+  - name: lighttracker
+    buildsystem: simple
+    build-commands:
+      - make cli gtk VORBIS=0 CARGO_FLAGS='--locked --offline'
+      - make install-cli install-gtk install-licenses VORBIS=0 PREFIX=/app
+    sources:
+      - type: git
+        path: ../..
+        branch: HEAD
+      - cargo-sources.json

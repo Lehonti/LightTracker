@@ -1,0 +1,51 @@
+#!/usr/bin/make -f
+# Builds with the project's Makefile, offline. The source package is the release's source tarball, repacked as +dfsg
+# without the prebuilt Ogg Vorbis encoder (debian/copyright's Files-Excluded), and its vendor tarball (make dist) as
+# the `vendor` component, which dpkg-source unpacks into vendor/, the crates in vendor/vendor/. Cargo finds them
+# through a CARGO_HOME inside the build tree, since a buildd's HOME cannot be written. Debian takes no prebuilt
+# program code, so the programs build without the Ogg Vorbis encoder and install the documents of such a build
+# (VORBIS=0).
+DPKG_EXPORT_BUILDFLAGS = 1
+include /usr/share/dpkg/architecture.mk
+include /usr/share/dpkg/buildflags.mk
+
+export CARGO_HOME = $(CURDIR)/debian/cargo_home
+
+# Debug information in the programs and the library, which dh_strip moves into the -dbgsym packages (the release
+# profiles they build with carry none).
+export CARGO_PROFILE_PROGRAM_DEBUG = true
+export CARGO_PROFILE_LIBRARY_DEBUG = true
+
+MAKE_VARS = PREFIX=/usr LIBDIR=/usr/lib/$(DEB_HOST_MULTIARCH) CARGO_FLAGS='--offline --locked' VORBIS=0
+
+%:
+	dh $@
+
+execute_before_dh_auto_build:
+	mkdir -p $(CARGO_HOME)
+	printf '[source.crates-io]\nreplace-with = "vendored-sources"\n\n[source.vendored-sources]\ndirectory = "%s"\n' \
+		'$(CURDIR)/vendor/vendor' > $(CARGO_HOME)/config.toml
+
+override_dh_auto_build:
+	$(MAKE) $(MAKE_VARS)
+
+override_dh_auto_install:
+	$(MAKE) install-cli install-gtk install-lib $(MAKE_VARS) DESTDIR=$(CURDIR)/debian/tmp
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	cargo test --offline --locked --profile program --lib --no-default-features \
+		-p lighttracker-engine -p lighttracker-encoders -p lighttracker-wav
+endif
+
+# The desktop entry and the metainfo as installed (dh_auto_test runs before the install).
+execute_after_dh_auto_install:
+	desktop-file-validate debian/tmp/usr/share/applications/io.github.lehonti.LightTracker.desktop
+	appstreamcli validate --no-net debian/tmp/usr/share/metainfo/io.github.lehonti.LightTracker.metainfo.xml
+
+override_dh_auto_clean:
+	rm -rf target debian/cargo_home
+
+# dh_clean deletes every *.orig file, and each vendored crate's checksums name its Cargo.toml.orig.
+override_dh_clean:
+	dh_clean -XCargo.toml.orig

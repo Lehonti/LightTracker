@@ -1,0 +1,158 @@
+# Checks every push to main and every pull request on GitHub's hosted runners: the Rust workspace (format, lints in
+# both feature sets, unit tests, licenses and advisories), the web player (Astro's check, types, its unit tests,
+# the site build) and the desktop data (desktop entry, AppStream metainfo, one version everywhere). The full gate,
+# `npm run gate` (every suite beside libopenmpt, the C library, the command-line tool, the desktop player under Xvfb
+# and the page in Chromium; about an hour on four cores), runs when asked: Actions -> CI -> Run workflow -> gate.
+# Actions are pinned by commit, their release in the comment beside each.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      gate:
+        description: Run the full gate (npm run gate) as well
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# A newer push to a pull request replaces its run still going; runs on main all finish.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  ASTRO_TELEMETRY_DISABLED: 1
+  DO_NOT_TRACK: 1
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+  NODE_VERSION: '22.23.4'
+  RUST_VERSION: '1.97.0'
+  RUSTUP_TOOLCHAIN: '1.97.0'
+  WASM_BINDGEN_VERSION: '0.2.130'
+  BINARYEN_VERSION: '132'
+  BINARYEN_SHA256: '195ddc94f9bc89f45abdabb0b9eea86023d727ba90eac8b35b80f2544fc30572'
+  CARGO_DENY_VERSION: '0.22.0'
+  CBINDGEN_VERSION: '0.29.4'
+
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: System libraries (GTK 4, ALSA)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev libasound2-dev pkg-config
+      - name: Rust toolchain
+        run: rustup toolchain install "${RUST_VERSION}" --profile minimal --component rustfmt,clippy
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: rust-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+          restore-keys: rust-${{ runner.os }}-
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+      - run: cargo test --locked --workspace --lib --bins
+      - run: cargo test --locked --workspace --lib --bins --all-features
+      - name: Licenses and advisories
+        run: |
+          cargo install --locked cargo-deny --version "${CARGO_DENY_VERSION}"
+          cargo deny --locked check
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      # Ubuntu's ffmpeg reads modules through libopenmpt, the measuring instrument of the page's tests.
+      - name: ffmpeg with libopenmpt
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -hide_banner -demuxers | grep -q libopenmpt
+      - name: WebAssembly toolchain
+        run: |
+          set -euo pipefail
+          rustup toolchain install "${RUST_VERSION}" --profile minimal --target wasm32-unknown-unknown,wasm32v1-none
+          mkdir -p "${HOME}/.local/bin"
+          cargo install --locked --root "${HOME}/.local" wasm-bindgen-cli --version "${WASM_BINDGEN_VERSION}"
+          curl -fsSL --retry 3 -o "${RUNNER_TEMP}/binaryen.tar.gz" \
+            "https://github.com/WebAssembly/binaryen/releases/download/version_${BINARYEN_VERSION}/binaryen-version_${BINARYEN_VERSION}-x86_64-linux.tar.gz"
+          echo "${BINARYEN_SHA256}  ${RUNNER_TEMP}/binaryen.tar.gz" | sha256sum -c -
+          tar -xzf "${RUNNER_TEMP}/binaryen.tar.gz" --strip-components=1 -C "${HOME}/.local" "binaryen-version_${BINARYEN_VERSION}/bin/wasm-opt"
+          echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
+      - run: npm ci
+      - run: npm run check
+      - run: npm run typecheck
+      # The page's own suites; the suites under test/ run in the full gate, beside the binaries the Rust gate stages.
+      - run: node --test --test-reporter=dot "web/src/**/*.test.ts"
+      - run: npm run build
+
+  desktop-data:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Validators
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends desktop-file-utils appstream
+      - run: desktop-file-validate data/io.github.lehonti.LightTracker.desktop
+      - run: appstreamcli validate --no-net data/io.github.lehonti.LightTracker.metainfo.xml
+      # Every file that names the version agrees with Cargo.toml's, and the metainfo carries CHANGELOG.md's notes.
+      - run: node scripts/version.ts
+      # The Flatpak's crate sources are Cargo.lock's.
+      - run: node scripts/flatpak.ts sources | cmp - packaging/flatpak/cargo-sources.json
+
+  gate:
+    if: github.event_name == 'workflow_dispatch' && inputs.gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgtk-4-dev libasound2-dev pkg-config xvfb dbus-x11 at-spi2-core ffmpeg \
+            desktop-file-utils appstream gcc-mingw-w64-x86-64 unzip
+      - name: Rust tools
+        run: |
+          set -euo pipefail
+          rustup toolchain install "${RUST_VERSION}" --profile minimal --component rustfmt,clippy \
+            --target wasm32-unknown-unknown,wasm32v1-none,x86_64-pc-windows-gnu
+          mkdir -p "${HOME}/.local/bin"
+          cargo install --locked --root "${HOME}/.local" wasm-bindgen-cli --version "${WASM_BINDGEN_VERSION}"
+          cargo install --locked --root "${HOME}/.local" cargo-deny --version "${CARGO_DENY_VERSION}"
+          cargo install --locked --root "${HOME}/.local" cbindgen --version "${CBINDGEN_VERSION}"
+          curl -fsSL --retry 3 -o "${RUNNER_TEMP}/binaryen.tar.gz" \
+            "https://github.com/WebAssembly/binaryen/releases/download/version_${BINARYEN_VERSION}/binaryen-version_${BINARYEN_VERSION}-x86_64-linux.tar.gz"
+          echo "${BINARYEN_SHA256}  ${RUNNER_TEMP}/binaryen.tar.gz" | sha256sum -c -
+          tar -xzf "${RUNNER_TEMP}/binaryen.tar.gz" --strip-components=1 -C "${HOME}/.local" "binaryen-version_${BINARYEN_VERSION}/bin/wasm-opt"
+          echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
+      - run: npm ci
+      - name: Chromium for the page's end-to-end checks
+        run: npx --no-install playwright install --with-deps chromium
+      - run: npm run gate

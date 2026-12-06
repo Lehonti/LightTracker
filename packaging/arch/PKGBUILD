@@ -1,0 +1,59 @@
+# Maintainer: Lehonti Ramos
+#
+# LightTracker's command-line tool, desktop player and C library for the AUR, built with the project's Makefile from
+# the release's source tarball (make dist). .SRCINFO beside it is `node scripts/srcinfo.ts`, which writes what
+# `makepkg --printsrcinfo` would; the release's sha256sums replace SKIP (`updpkgsums`).
+pkgbase=lighttracker
+pkgname=(lighttracker lighttracker-gtk lighttracker-c)
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Tracker music module player'
+arch=(x86_64 aarch64)
+url='https://github.com/Lehonti/LightTracker'
+license=('MIT' 'BSD-3-Clause')
+makedepends=(alsa-lib cargo gtk4)
+source=("$url/releases/download/v$pkgver/lighttracker-$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+# RUSTUP_TOOLCHAIN: Cargo from Arch's rust, or rustup's stable; the source's rust-toolchain.toml would otherwise have
+# rustup fetch the toolchain the project develops with.
+prepare() {
+  cd "lighttracker-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "lighttracker-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  make CARGO_FLAGS=--frozen
+}
+
+check() {
+  cd "lighttracker-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo test --frozen --profile program --lib -p lighttracker-engine -p lighttracker-encoders -p lighttracker-wav
+}
+
+package_lighttracker() {
+  pkgdesc='Play, render and inspect tracker music modules from the command line'
+  depends=(alsa-lib gcc-libs glibc)
+  cd "lighttracker-$pkgver"
+  make install-cli install-licenses DESTDIR="$pkgdir" PREFIX=/usr LICENSEDIR="/usr/share/licenses/$pkgname"
+}
+
+package_lighttracker-gtk() {
+  pkgdesc='Play tracker music modules on the desktop'
+  depends=(alsa-lib gcc-libs glib2 glibc graphene gtk4 hicolor-icon-theme pango)
+  cd "lighttracker-$pkgver"
+  make install-gtk install-licenses DESTDIR="$pkgdir" PREFIX=/usr LICENSEDIR="/usr/share/licenses/$pkgname"
+}
+
+package_lighttracker-c() {
+  pkgdesc='Tracker music module player as a C library'
+  license=('MIT')
+  depends=(gcc-libs glibc)
+  provides=(liblighttracker_c.so)
+  cd "lighttracker-$pkgver"
+  make install-lib install-licenses VORBIS=0 DESTDIR="$pkgdir" PREFIX=/usr LICENSEDIR="/usr/share/licenses/$pkgname"
+}

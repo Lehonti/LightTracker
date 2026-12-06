@@ -1,0 +1,9 @@
+# Proposes each newer release of the actions the workflows pin, as a pull request that moves the commit and the
+# release named beside it (test/workflows.test.ts holds that form). The Flatpak image's digest and binaryen's
+# checksum are updated by hand.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

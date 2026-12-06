@@ -1,0 +1,304 @@
+# Builds a release from a version tag (vX.Y.Z, pushed by the maintainer) and leaves it as a draft to publish by
+# hand: the Linux build (command-line tool, desktop player and C library as `make install` lays them out), the source
+# and vendored-crates tarballs, the Windows installer and the command-line tool's zip, the Flatpak bundle, and
+# SHA256SUMS, with the version's notes from CHANGELOG.md.
+# Every job builds the commit the tag named when the run began; a tag whose release is already published is left as it
+# is. Actions are pinned by commit, their release in the comment beside each, and the Flatpak image by digest.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag to build again (vX.Y.Z)
+        required: true
+
+permissions:
+  contents: read
+
+# One run of a tag at a time; a second waits for the first.
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  TAG: ${{ inputs.tag || github.ref_name }}
+  NODE_VERSION: '22.23.4'
+  RUST_VERSION: '1.97.0'
+  RUSTUP_TOOLCHAIN: '1.97.0'
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      commit: ${{ steps.version.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      # The tag names the version every file names (scripts/version.ts fails if one disagrees), CHANGELOG.md holds
+      # its dated notes, and its release is not yet published (this token sees published releases only, so a draft
+      # is built again).
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(node scripts/version.ts)"
+          if [ "v${version}" != "${TAG}" ]; then
+            echo "::error::the tag ${TAG} is not the tree's version v${version}"
+            exit 1
+          fi
+          if [ "$(gh release view "${TAG}" -R "${GITHUB_REPOSITORY}" --json isDraft --jq .isDraft 2>/dev/null)" = false ]; then
+            echo "::error::${TAG} is published; its files stay as they are"
+            exit 1
+          fi
+          node scripts/version.ts notes "${version}" > notes.md
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+          echo "commit=$(git rev-parse HEAD)" >> "${GITHUB_OUTPUT}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notes
+          path: notes.md
+          if-no-files-found: error
+
+  source:
+    needs: verify
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.verify.outputs.commit }}
+          persist-credentials: false
+      - run: rustup toolchain install "${RUST_VERSION}" --profile minimal
+      # git archive of the tag, and beside it every crate Cargo.lock names, for distributions that build offline.
+      - run: make dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: source
+          path: lighttracker-${{ needs.verify.outputs.version }}*.tar.gz
+          if-no-files-found: error
+
+  linux:
+    needs: verify
+    # Ubuntu 24.04: GTK 4.14 (the player needs 4.10) and glibc 2.39, the oldest the binaries then run on.
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.verify.outputs.commit }}
+          persist-credentials: false
+      - name: System libraries (GTK 4, ALSA)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgtk-4-dev libasound2-dev pkg-config
+      - run: rustup toolchain install "${RUST_VERSION}" --profile minimal
+      - run: make
+      # Under /usr/local, the prefix of programs a package manager does not own: `sudo tar -C / -xJf` installs it.
+      - run: make install PREFIX=/usr/local DESTDIR="${PWD}/stage"
+      - run: tar -C stage --owner=0 --group=0 --sort=name -cJf "lighttracker-${VERSION}-linux-x86_64.tar.xz" usr
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux
+          path: lighttracker-${{ needs.verify.outputs.version }}-linux-x86_64.tar.xz
+          if-no-files-found: error
+
+  windows:
+    needs: verify
+    runs-on: windows-2025
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+      # Rust's x86_64-pc-windows-gnu links against msvcrt, as MSYS2's MINGW64 libraries do (UCRT64's take the UCRT).
+      RUSTUP_TOOLCHAIN: 1.97.0-x86_64-pc-windows-gnu
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.verify.outputs.commit }}
+          persist-credentials: false
+      # MSYS2's MINGW64 environment: GTK 4 and its runtime, the GNU toolchain Rust links with, NSIS and ntldd.
+      - uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2.34.0
+        with:
+          msystem: MINGW64
+          update: true
+          path-type: inherit
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-pkgconf
+            mingw-w64-x86_64-gtk4
+            mingw-w64-x86_64-nsis
+            mingw-w64-x86_64-ntldd
+            zip
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Rust for x86_64-pc-windows-gnu
+        run: rustup toolchain install "${RUSTUP_TOOLCHAIN}" --profile minimal
+      - name: Build the command-line tool, the C library and the desktop player
+        run: |
+          set -euo pipefail
+          triple=x86_64-pc-windows-gnu
+          cargo build --locked --profile program --target "${triple}" --target-dir target/windows -p lighttracker-cli
+          cargo rustc --locked --profile library --target "${triple}" --target-dir target/windows -p lighttracker-c \
+            --crate-type staticlib,cdylib
+          cargo build --locked --profile program --target "${triple}" --target-dir target/windows -p lighttracker-gtk
+      # The player's tree: the program and the pixbuf loaders beside every DLL either loads from MINGW64, GLib's
+      # compiled schemas, and the icon theme GTK draws with, laid out as the installation is.
+      - name: Gather the desktop player's GTK runtime
+        run: |
+          set -euo pipefail
+          tree=target/windows/player
+          mkdir -p "${tree}/bin" "${tree}/lib" "${tree}/share/glib-2.0" "${tree}/share/icons"
+          cp target/windows/x86_64-pc-windows-gnu/program/lighttracker-gtk.exe "${tree}/bin/"
+          cp -r "${MSYSTEM_PREFIX}/lib/gdk-pixbuf-2.0" "${tree}/lib/"
+          for binary in "${tree}/bin/lighttracker-gtk.exe" "${tree}"/lib/gdk-pixbuf-2.0/2.10.0/loaders/*.dll; do
+            ntldd -R "${binary}"
+          done | tr '\\' '/' | grep -io "/${MSYSTEM_PREFIX#/}/bin/[^ ]*\.dll" \
+            | sort -u | while read -r dll; do cp "${MSYSTEM_PREFIX}/bin/$(basename "${dll}")" "${tree}/bin/"; done
+          cp -r "${MSYSTEM_PREFIX}/share/glib-2.0/schemas" "${tree}/share/glib-2.0/"
+          glib-compile-schemas "${tree}/share/glib-2.0/schemas"
+          cp -r "${MSYSTEM_PREFIX}/share/icons/Adwaita" "${MSYSTEM_PREFIX}/share/icons/hicolor" "${tree}/share/icons/"
+          # The runtime's packages, each with its license, and their names and versions (matched to their sources below).
+          for dll in "${tree}"/bin/*.dll "${tree}"/lib/gdk-pixbuf-2.0/2.10.0/loaders/*.dll; do
+            pacman -Qoq "${MSYSTEM_PREFIX}/${dll#"${tree}"/}"
+          done | sort -u > target/windows/runtime-packages.txt
+          mkdir -p "${tree}/share/licenses"
+          while read -r package; do
+            license="${MSYSTEM_PREFIX}/share/licenses/${package#mingw-w64-x86_64-}"
+            if [ -d "${license}" ]; then cp -r "${license}" "${tree}/share/licenses/"; fi
+          done < target/windows/runtime-packages.txt
+          xargs pacman -Q < target/windows/runtime-packages.txt > "${tree}/share/licenses/RUNTIME-PACKAGES.txt"
+      # The source of every package in the player's tree, at the version the installer holds, as MSYS2 publishes it
+      # beside its packages and signs it with the keys pacman trusts: much of the runtime is under the GNU LGPL, which
+      # asks for its source beside the binaries. Packages built from one source share its archive.
+      - name: The runtime's sources
+        run: |
+          set -euo pipefail
+          sources=target/windows/runtime-sources
+          mkdir -p "${sources}"
+          cp target/windows/player/share/licenses/RUNTIME-PACKAGES.txt "${sources}/"
+          while read -r package version; do
+            base="$(sed -n '/^%BASE%$/{n;p;q}' "/var/lib/pacman/local/${package}-${version}/desc")"
+            file="${base:-${package/x86_64-/}}-${version/:/\~}.src.tar.zst"
+            if [ -f "${sources}/${file}" ]; then continue; fi
+            url="https://repo.msys2.org/mingw/sources/${file}"
+            curl -fsSL --retry 3 --output-dir "${sources}" --remote-name-all "${url}" "${url}.sig"
+            pacman-key --verify "${sources}/${file}.sig" "${sources}/${file}"
+          done < "${sources}/RUNTIME-PACKAGES.txt"
+          tar -cf "lighttracker-${VERSION}-windows-x86_64-runtime-sources.tar" -C target/windows runtime-sources
+      - name: Installer and zip
+        run: |
+          set -euo pipefail
+          node scripts/windows-stage.ts target/windows/stage --player target/windows/player --target-dir target/windows
+          makensis -DSTAGE="$(cygpath -w target/windows/stage)" \
+            -DOUTFILE="$(cygpath -w "${PWD}/lighttracker-${VERSION}-windows-x86_64-setup.exe")" \
+            packaging/windows/lighttracker.nsi
+          (cd target/windows/stage/cli && zip -r "${OLDPWD}/lighttracker-${VERSION}-windows-x86_64-cli.zip" .)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows
+          path: |
+            lighttracker-${{ needs.verify.outputs.version }}-windows-x86_64-setup.exe
+            lighttracker-${{ needs.verify.outputs.version }}-windows-x86_64-cli.zip
+            lighttracker-${{ needs.verify.outputs.version }}-windows-x86_64-runtime-sources.tar
+          if-no-files-found: error
+
+  flatpak:
+    needs: verify
+    runs-on: ubuntu-24.04
+    # Flathub's GNOME 51 image, pinned by digest (the tag is rebuilt twice a week); the runtime and the Rust SDK
+    # extension come from Flathub, signed by it.
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51@sha256:c9ef2bd7f2458a5c9066ad991017f3b7545f8ba6cffdac262f0785f952ff682f
+      options: --privileged
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.verify.outputs.commit }}
+          persist-credentials: false
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@79327416609af08178ad73b352877e51450790b3 # v6.8
+        with:
+          manifest-path: packaging/flatpak/io.github.lehonti.LightTracker.yml
+          bundle: lighttracker-${{ needs.verify.outputs.version }}-x86_64.flatpak
+          upload-artifact: false
+          # Built from nothing kept: no cache restored from an earlier run, none saved.
+          cache: false
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: flatpak
+          path: lighttracker-${{ needs.verify.outputs.version }}-x86_64.flatpak
+          if-no-files-found: error
+
+  release:
+    needs: [verify, source, linux, windows, flatpak]
+    runs-on: ubuntu-24.04
+    # The one job that writes: Settings -> Environments -> release limits it to main and the v* tags.
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: artifacts
+      # The seven release artifacts, each once, and their checksums.
+      - name: Files and their checksums
+        run: |
+          set -euo pipefail
+          expected=(
+            "lighttracker-${VERSION}.tar.gz"
+            "lighttracker-${VERSION}-vendor.tar.gz"
+            "lighttracker-${VERSION}-linux-x86_64.tar.xz"
+            "lighttracker-${VERSION}-windows-x86_64-setup.exe"
+            "lighttracker-${VERSION}-windows-x86_64-cli.zip"
+            "lighttracker-${VERSION}-windows-x86_64-runtime-sources.tar"
+            "lighttracker-${VERSION}-x86_64.flatpak"
+          )
+          mkdir release
+          find artifacts -type f ! -path artifacts/notes/notes.md -exec mv -n -t release {} +
+          diff <(printf '%s\n' "${expected[@]}" | sort) <(ls release | sort)
+          (cd release && sha256sum -- "${expected[@]}" > SHA256SUMS)
+          cat release/SHA256SUMS
+      # Provenance for each file, tied to this workflow at the tag's commit (gh attestation verify FILE -R OWNER/REPO);
+      # GitHub keeps attestations for public repositories.
+      - if: ${{ !github.event.repository.private }}
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: release/SHA256SUMS
+      # A draft the maintainer reads over and publishes: a draft of this tag already there takes the
+      # new files and notes; a published one is left as it is.
+      - name: Draft release
+        run: |
+          set -euo pipefail
+          state="$(gh release view "${TAG}" --json isDraft --jq .isDraft 2>/dev/null || echo none)"
+          case "${state}" in
+            none)
+              gh release create "${TAG}" --draft --verify-tag --title "LightTracker ${VERSION}" \
+                --notes-file artifacts/notes/notes.md release/*
+              ;;
+            true)
+              gh release upload "${TAG}" release/* --clobber
+              gh release edit "${TAG}" --draft --title "LightTracker ${VERSION}" --notes-file artifacts/notes/notes.md
+              ;;
+            *)
+              echo "::error::${TAG} is published; its files stay as they are"
+              exit 1
+              ;;
+          esac

@@ -1,0 +1,58 @@
+Source: lighttracker
+Section: sound
+Priority: optional
+Maintainer: Lehonti Ramos <lehonti@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               cargo (>= 1.97),
+               rustc (>= 1.97),
+               pkgconf,
+               libasound2-dev,
+               libgtk-4-dev (>= 4.10),
+               desktop-file-utils,
+               appstream
+Standards-Version: 4.7.0
+Homepage: https://github.com/Lehonti/LightTracker
+Rules-Requires-Root: no
+
+Package: lighttracker
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: tracker music module player for the command line
+ LightTracker plays tracker music modules: FastTracker 2, Impulse Tracker,
+ Scream Tracker 3 and 2, ProTracker, MultiTracker, UltraTracker, Composer 669
+ and Farandole Composer songs, each by its own tracker's rules.
+ .
+ This package holds the command-line tool, which plays modules, renders them
+ as WAV, FLAC or MP3, and reads what they hold.
+
+Package: lighttracker-gtk
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, hicolor-icon-theme
+Description: tracker music module player for the desktop
+ LightTracker plays tracker music modules: FastTracker 2, Impulse Tracker,
+ Scream Tracker 3 and 2, ProTracker, MultiTracker, UltraTracker, Composer 669
+ and Farandole Composer songs, each by its own tracker's rules.
+ .
+ This package holds the desktop player: a playlist, the live pattern, an order
+ strip, channel mutes, every song in a file that holds several, the song's
+ text, and export as WAV, FLAC or MP3.
+
+Package: liblighttracker-c1
+Section: libs
+Architecture: any
+Multi-Arch: same
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: tracker music module player as a C library
+ The engine behind LightTracker's players as a C library with a stable
+ interface: it reads and plays tracker music modules.
+
+Package: liblighttracker-c-dev
+Section: libdevel
+Architecture: any
+Multi-Arch: same
+Depends: liblighttracker-c1 (= ${binary:Version}), ${misc:Depends}
+Description: tracker music module player as a C library (development files)
+ The engine behind LightTracker's players as a C library with a stable
+ interface: it reads and plays tracker music modules.
+ .
+ This package holds the header, the static library and the pkg-config file.
