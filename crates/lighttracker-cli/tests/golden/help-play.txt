@@ -1,0 +1,31 @@
+lighttracker play — Play each module once (no looping) through your default
+  audio output
+
+Usage:
+  lighttracker play [OPTIONS] [INPUT]...
+
+Options:
+  -h, --help                Print help for the tool or a command
+      --version             Print tool version, schema version, and build info
+  -n, --dry-run             Show what would happen without writing or playing
+      --format <KIND>       Output format: plain|json|jsonl (default plain)
+      --color <WHEN>
+      Color: auto|always|never (honors NO_COLOR) (default auto)
+  -v, --verbose
+      Show extra detail on diagnostic stream (conflicts with -q)
+  -q, --quiet               Hide progress chatter (conflicts with -v)
+      --progress
+      Emit progress updates even when not attached to a terminal
+      --files-from <PATH>
+      Read input paths from file or '-' (newline or NUL with --null)
+      --null                Split --files-from entries on NUL bytes
+      --mute <CHANNEL>      Silence 1-based channel number (1..=64; repeatable)
+      --stereo-separation <PERCENT>
+      Stereo separation percentage in 0..=200 (default 100)
+      --song <N>
+      Song of each file, counted from 1 (a file may hold several) (default 1)
+      --interpolation <MODE>
+      How samples are read: none|linear|cubic (default linear)
+      --mod-filter <MODEL>  MOD output filter: off|a500|a1200 (default off)
+      --play-as <MODE>
+      Compatibility rules when reading files: tracker|openmpt (default tracker)

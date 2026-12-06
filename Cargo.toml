@@ -5,6 +5,8 @@ members = [
     "crates/lighttracker-wav",
     "crates/lighttracker-encoders",
     "crates/lighttracker-transport",
+    "crates/lighttracker-cli-core",
+    "crates/lighttracker-cli",
     "crates/lighttracker-wasm",
     "crates/lighttracker-fixtures",
 ]

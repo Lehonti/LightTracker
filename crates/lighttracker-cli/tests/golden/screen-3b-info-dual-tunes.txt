@@ -1,0 +1,15 @@
+File:          dual-tunes.mtm
+Title:         Dual Tunes
+Length:        0:07 (7.68 s)
+Channels:      2
+Module kind:   MultiTracker (.mtm)
+Saved by:      MultiTracker 1.0
+Instruments:   1
+  1  Lead Pulse
+Warnings:      none
+Layout:        1 orders, 3 patterns
+Songs:         2
+Message:       3 lines
+  Composed in 1994
+
+  Greetings to all trackers

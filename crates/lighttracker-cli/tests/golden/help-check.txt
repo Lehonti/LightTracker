@@ -1,0 +1,33 @@
+lighttracker check — Check module files for errors (and an export, with --to)
+
+Usage:
+  lighttracker check [OPTIONS] [INPUT]...
+
+Options:
+  -h, --help                Print help for the tool or a command
+      --version             Print tool version, schema version, and build info
+  -n, --dry-run             Show what would happen without writing or playing
+      --format <KIND>       Output format: plain|json|jsonl (default plain)
+      --color <WHEN>
+      Color: auto|always|never (honors NO_COLOR) (default auto)
+  -v, --verbose
+      Show extra detail on diagnostic stream (conflicts with -q)
+  -q, --quiet               Hide progress chatter (conflicts with -v)
+      --progress
+      Emit progress updates even when not attached to a terminal
+      --files-from <PATH>
+      Read input paths from file or '-' (newline or NUL with --null)
+      --null                Split --files-from entries on NUL bytes
+      --jobs <N>
+      Parallel worker jobs (>= 1; output keeps input order) (default 1)
+      --fail-on <SEVERITY>
+      Minimum finding severity that fails check: error|warning (default error)
+      --to <FORMAT>
+      Export format: wav|flac|mp3|ogg (render: from --output, else wav)
+  -o, --output <PATH>       Write output to PATH or '-' (conflicts with --into)
+      --overwrite
+      Allow displacing an occupied output file (trashed if available)
+      --rate <HZ>
+      Sample rate in Hz (1..=1073741823, as the format allows; default 48000)
+      --play-as <MODE>
+      Compatibility rules when reading files: tracker|openmpt (default tracker)

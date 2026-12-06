@@ -1,0 +1,38 @@
+[package]
+name = "lighttracker-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "lighttracker"
+path = "src/main.rs"
+
+[features]
+default = ["vorbis"]
+test-hooks = []
+# Ogg Vorbis export: the page's prebuilt `ogg.wasm` run in wasmi (see lighttracker-encoders).
+vorbis = ["lighttracker-cli-core/vorbis"]
+
+[dependencies]
+clap = { version = "=4.6.8", default-features = false, features = ["std", "usage", "error-context", "help"] }
+clap_complete = "=4.6.12"
+clap_mangen = "=0.3.4"
+lighttracker-cli-core = { version = "0.1.0", path = "../lighttracker-cli-core", default-features = false }
+lighttracker-encoders = { version = "0.1.0", path = "../lighttracker-encoders", default-features = false }
+lighttracker-engine = { version = "0.1.0", path = "../lighttracker-engine" }
+lighttracker-transport = { version = "0.1.0", path = "../lighttracker-transport", features = ["cpal-output"] }
+lighttracker-wav = { version = "0.1.0", path = "../lighttracker-wav" }
+rustix = { version = "=1.1.6", features = ["fs"] }
+same-file = "=1.0.6"
+serde_json = "=1.0.157"
+signal-hook = "=0.4.6"
+trash = "=5.3.0"
+
+[lints]
+workspace = true

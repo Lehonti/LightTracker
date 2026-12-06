@@ -1,0 +1,22 @@
+Plan: render (dry run — nothing will be written)
+
+Input:         synth-arp.xm (FastTracker 2, 4 channels, 0:42)
+Output:        ./synth-arp.wav (new file in working directory)
+Format:        WAV, 16-bit stereo PCM
+Settings:      48000 Hz, stereo separation 100% (default)
+Interpolation: linear (default)
+Dither seed:   795581981 (default, deterministic)
+Output size:   8110124 bytes (7.7 MiB; 2027520 frames)
+Free space:    ok (64 MiB reserve kept)
+To undo:       delete ./synth-arp.wav
+
+Export losses (WAV descriptor v1):
+  - Module layout, notes, instruments, and text are mixed to stereo audio.
+  - Renders one playthrough (no looping); audio is soft-clipped and
+    dithered to 16-bit PCM.
+
+Warnings:      none
+Problems:      none
+
+Run without -n to write the file:
+  lighttracker render synth-arp.xm

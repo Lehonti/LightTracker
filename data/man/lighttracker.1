@@ -1,0 +1,79 @@
+.ie \n(.g .ds Aq \(aq
+.el .ds Aq '
+.TH lighttracker 1  "lighttracker 0.1.0"
+.SH NAME
+lighttracker \- Inspect, check, render and play tracker music files.
+.SH SYNOPSIS
+\fBlighttracker\fR [\fB\-h\fR|\fB\-\-help\fR] [\fB\-\-version\fR] [\fB\-n\fR|\fB\-\-dry\-run\fR] [\fB\-\-format\fR] [\fB\-\-color\fR] [\fB\-v\fR|\fB\-\-verbose\fR]... [\fB\-q\fR|\fB\-\-quiet\fR] [\fIsubcommands\fR]
+.SH DESCRIPTION
+Inspect, check, render and play tracker music files.
+.SH OPTIONS
+.TP
+\fB\-h\fR, \fB\-\-help\fR
+Print help for the tool or a command
+.TP
+\fB\-\-version\fR
+Print tool version, schema version, and build info
+.TP
+\fB\-n\fR, \fB\-\-dry\-run\fR
+Show what would happen without writing or playing
+.TP
+\fB\-\-format\fR \fI<KIND>\fR
+Output format: plain|json|jsonl
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+plain
+.IP \(bu 2
+json
+.IP \(bu 2
+jsonl
+.RE
+.TP
+\fB\-\-color\fR \fI<WHEN>\fR
+Color: auto|always|never (honors NO_COLOR)
+.br
+
+.br
+\fIPossible values:\fR
+.RS 14
+.IP \(bu 2
+auto
+.IP \(bu 2
+always
+.IP \(bu 2
+never
+.RE
+.TP
+\fB\-v\fR, \fB\-\-verbose\fR
+Show extra detail on diagnostic stream (conflicts with \-q)
+.TP
+\fB\-q\fR, \fB\-\-quiet\fR
+Hide progress chatter (conflicts with \-v)
+.SH SUBCOMMANDS
+.TP
+lighttracker\-info(1)
+Show a song\*(Aqs title, length, channels, instruments, warnings
+.TP
+lighttracker\-check(1)
+Check module files for errors (and an export, with \-\-to)
+.TP
+lighttracker\-render(1)
+Turn modules into WAV, FLAC, MP3, or Ogg Vorbis files
+.TP
+lighttracker\-play(1)
+Play each module once (no looping) through your default audio output
+.TP
+lighttracker\-help(1)
+Show help or search commands and diagnostic IDs by keyword
+.TP
+lighttracker\-explain(1)
+Explain one diagnostic ID and how to fix it
+.TP
+lighttracker\-describe(1)
+Print this overview (or full machine schema with \-\-format json)
+.SH VERSION
+v0.1.0

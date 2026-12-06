@@ -1,0 +1,6 @@
+ok     synth-arp.xm
+error  broken-header.s3m:header [module.refused]
+       Invalid Scream Tracker 3 header: unrecognized file type byte.
+       Explain: lighttracker explain module.refused
+
+Checked 2 files: 1 passed, 1 failed.

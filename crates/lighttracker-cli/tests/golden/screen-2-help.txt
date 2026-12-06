@@ -1,0 +1,32 @@
+lighttracker 0.1.0 — inspect, check, render, and play tracker music
+
+Usage:
+  lighttracker <COMMAND> [OPTIONS] [ARGS...]
+
+Commands:
+  info      Show a song's title, length, channels, instruments, warnings
+  check     Check module files for errors (and an export, with --to)
+  render    Convert modules to WAV, FLAC, MP3, or Ogg Vorbis files
+  play      Play each module once (no looping) through your default audio output
+  help      Search commands and diagnostic IDs (help <words>)
+  explain   Explain one diagnostic ID (explain <id>)
+  describe  List supported module kinds, exit codes, and machine schema
+
+Common options (work before or after <COMMAND>):
+  -n, --dry-run         Show what would happen without writing or playing
+      --format <KIND>   Output format: plain|json|jsonl (default: plain)
+      --color <WHEN>    Color: auto|always|never (default: auto; NO_COLOR)
+  -v, --verbose         Show extra detail on stderr (repeatable)
+  -q, --quiet           Hide progress chatter on stderr
+  -h, --help            Print help for the tool or a command
+      --version         Print tool version, schema version, and build info
+
+Examples:
+  lighttracker info synth-arp.xm
+  lighttracker check songs/
+  lighttracker render synth-arp.xm
+  lighttracker render songs/ --into wavs/
+  lighttracker play synth-arp.xm
+
+At a terminal, 'render <file>' writes ./<name>.wav in the working directory.
+Run 'lighttracker <COMMAND> --help' for command-specific options.

@@ -1,0 +1,17 @@
+error[output.path_occupied]: destination already exists: ./demo '01'.wav
+
+  Reason:  ./demo '01'.wav already exists at the default output path.
+           lighttracker keeps no record of earlier outputs, so it never
+           replaces an existing file there unasked.
+
+  Try one of:
+    Move existing file to system trash, then write:
+      lighttracker render 'demo '\''01'\''.xm' --overwrite
+
+    Write to a different file instead:
+      lighttracker render 'demo '\''01'\''.xm' --output 'demo '\''01'\''-2.wav'
+
+  Explain:
+    lighttracker explain output.path_occupied
+
+Nothing was changed.

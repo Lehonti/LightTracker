@@ -1,0 +1,252 @@
+#compdef lighttracker
+
+autoload -U is-at-least
+
+_lighttracker() {
+    typeset -A opt_args
+    typeset -a _arguments_options
+    local ret=1
+
+    if is-at-least 5.2; then
+        _arguments_options=(-s -S -C)
+    else
+        _arguments_options=(-s -C)
+    fi
+
+    local context curcontext="$curcontext" state line
+    _arguments "${_arguments_options[@]}" : \
+'--format=[Output format\: plain|json|jsonl]:KIND:(plain json jsonl)' \
+'--color=[Color\: auto|always|never (honors NO_COLOR)]:WHEN:(auto always never)' \
+'-h[Print help for the tool or a command]' \
+'--help[Print help for the tool or a command]' \
+'--version[Print tool version, schema version, and build info]' \
+'-n[Show what would happen without writing or playing]' \
+'--dry-run[Show what would happen without writing or playing]' \
+'*-v[Show extra detail on diagnostic stream (conflicts with -q)]' \
+'*--verbose[Show extra detail on diagnostic stream (conflicts with -q)]' \
+'-q[Hide progress chatter (conflicts with -v)]' \
+'--quiet[Hide progress chatter (conflicts with -v)]' \
+":: :_lighttracker_commands" \
+"*::: :->lighttracker" \
+&& ret=0
+    case $state in
+    (lighttracker)
+        words=($line[1] "${words[@]}")
+        (( CURRENT += 1 ))
+        curcontext="${curcontext%:*:*}:lighttracker-command-$line[1]:"
+        case $line[1] in
+            (info)
+_arguments "${_arguments_options[@]}" : \
+'--files-from=[Read input paths from file or '\''-'\'' (newline or NUL with --null)]:PATH:_default' \
+'--jobs=[Parallel worker jobs (>= 1; output keeps input order)]:N:_default' \
+'-o+[Write output to PATH or '\''-'\'' (conflicts with --into)]:PATH:_default' \
+'--output=[Write output to PATH or '\''-'\'' (conflicts with --into)]:PATH:_default' \
+'--play-as=[Compatibility rules when reading files\: tracker|openmpt]:MODE:(tracker openmpt)' \
+'--format=[Output format\: plain|json|jsonl]:KIND:(plain json jsonl)' \
+'--color=[Color\: auto|always|never (honors NO_COLOR)]:WHEN:(auto always never)' \
+'--progress[Emit progress updates even when not attached to a terminal]' \
+'--null[Split --files-from entries on NUL bytes]' \
+'--overwrite[Allow displacing an occupied output file (trashed if available)]' \
+'-h[Print help for the tool or a command]' \
+'--help[Print help for the tool or a command]' \
+'--version[Print tool version, schema version, and build info]' \
+'-n[Show what would happen without writing or playing]' \
+'--dry-run[Show what would happen without writing or playing]' \
+'*-v[Show extra detail on diagnostic stream (conflicts with -q)]' \
+'*--verbose[Show extra detail on diagnostic stream (conflicts with -q)]' \
+'-q[Hide progress chatter (conflicts with -v)]' \
+'--quiet[Hide progress chatter (conflicts with -v)]' \
+'*::input:_default' \
+&& ret=0
+;;
+(check)
+_arguments "${_arguments_options[@]}" : \
+'--files-from=[Read input paths from file or '\''-'\'' (newline or NUL with --null)]:PATH:_default' \
+'--jobs=[Parallel worker jobs (>= 1; output keeps input order)]:N:_default' \
+'--fail-on=[Minimum finding severity that fails check\: error|warning]:SEVERITY:(error warning)' \
+'--to=[Export format\: wav|flac|mp3|ogg (render\: from --output, else wav)]:FORMAT:(wav flac mp3 ogg)' \
+'-o+[Write output to PATH or '\''-'\'' (conflicts with --into)]:PATH:_default' \
+'--output=[Write output to PATH or '\''-'\'' (conflicts with --into)]:PATH:_default' \
+'--rate=[Sample rate in Hz (1..=1073741823, as the format allows; default 48000)]:HZ:_default' \
+'--play-as=[Compatibility rules when reading files\: tracker|openmpt]:MODE:(tracker openmpt)' \
+'--format=[Output format\: plain|json|jsonl]:KIND:(plain json jsonl)' \
+'--color=[Color\: auto|always|never (honors NO_COLOR)]:WHEN:(auto always never)' \
+'--progress[Emit progress updates even when not attached to a terminal]' \
+'--null[Split --files-from entries on NUL bytes]' \
+'--overwrite[Allow displacing an occupied output file (trashed if available)]' \
+'-h[Print help for the tool or a command]' \
+'--help[Print help for the tool or a command]' \
+'--version[Print tool version, schema version, and build info]' \
+'-n[Show what would happen without writing or playing]' \
+'--dry-run[Show what would happen without writing or playing]' \
+'*-v[Show extra detail on diagnostic stream (conflicts with -q)]' \
+'*--verbose[Show extra detail on diagnostic stream (conflicts with -q)]' \
+'-q[Hide progress chatter (conflicts with -v)]' \
+'--quiet[Hide progress chatter (conflicts with -v)]' \
+'*::input:_default' \
+&& ret=0
+;;
+(render)
+_arguments "${_arguments_options[@]}" : \
+'--files-from=[Read input paths from file or '\''-'\'' (newline or NUL with --null)]:PATH:_default' \
+'--jobs=[Parallel worker jobs (>= 1; output keeps input order)]:N:_default' \
+'--to=[Export format\: wav|flac|mp3|ogg (render\: from --output, else wav)]:FORMAT:(wav flac mp3 ogg)' \
+'-o+[Write output to PATH or '\''-'\'' (conflicts with --into)]:PATH:_default' \
+'--output=[Write output to PATH or '\''-'\'' (conflicts with --into)]:PATH:_default' \
+'--into=[Directory receiving one audio file per input (conflicts with --output)]:DIR:_default' \
+'--rate=[Sample rate in Hz (1..=1073741823, as the format allows; default 48000)]:HZ:_default' \
+'*--mute=[Silence 1-based channel number (1..=64; repeatable)]:CHANNEL:_default' \
+'--stereo-separation=[Stereo separation percentage in 0..=200 (default 100)]:PERCENT:_default' \
+'--song=[Song of each file, counted from 1 (a file may hold several)]:N:_default' \
+'--interpolation=[How samples are read\: none|linear|cubic]:MODE:(none linear cubic)' \
+'--mod-filter=[MOD output filter\: off|a500|a1200]:MODEL:(off a500 a1200)' \
+'--play-as=[Compatibility rules when reading files\: tracker|openmpt]:MODE:(tracker openmpt)' \
+'--seed=[TPDF dither seed of WAV and FLAC (1..=4294967295)]:U32:_default' \
+'--format=[Output format\: plain|json|jsonl]:KIND:(plain json jsonl)' \
+'--color=[Color\: auto|always|never (honors NO_COLOR)]:WHEN:(auto always never)' \
+'--progress[Emit progress updates even when not attached to a terminal]' \
+'--null[Split --files-from entries on NUL bytes]' \
+'--overwrite[Allow displacing an occupied output file (trashed if available)]' \
+'-h[Print help for the tool or a command]' \
+'--help[Print help for the tool or a command]' \
+'--version[Print tool version, schema version, and build info]' \
+'-n[Show what would happen without writing or playing]' \
+'--dry-run[Show what would happen without writing or playing]' \
+'*-v[Show extra detail on diagnostic stream (conflicts with -q)]' \
+'*--verbose[Show extra detail on diagnostic stream (conflicts with -q)]' \
+'-q[Hide progress chatter (conflicts with -v)]' \
+'--quiet[Hide progress chatter (conflicts with -v)]' \
+'*::input:_default' \
+&& ret=0
+;;
+(play)
+_arguments "${_arguments_options[@]}" : \
+'--files-from=[Read input paths from file or '\''-'\'' (newline or NUL with --null)]:PATH:_default' \
+'*--mute=[Silence 1-based channel number (1..=64; repeatable)]:CHANNEL:_default' \
+'--stereo-separation=[Stereo separation percentage in 0..=200 (default 100)]:PERCENT:_default' \
+'--song=[Song of each file, counted from 1 (a file may hold several)]:N:_default' \
+'--interpolation=[How samples are read\: none|linear|cubic]:MODE:(none linear cubic)' \
+'--mod-filter=[MOD output filter\: off|a500|a1200]:MODEL:(off a500 a1200)' \
+'--play-as=[Compatibility rules when reading files\: tracker|openmpt]:MODE:(tracker openmpt)' \
+'--format=[Output format\: plain|json|jsonl]:KIND:(plain json jsonl)' \
+'--color=[Color\: auto|always|never (honors NO_COLOR)]:WHEN:(auto always never)' \
+'--progress[Emit progress updates even when not attached to a terminal]' \
+'--null[Split --files-from entries on NUL bytes]' \
+'-h[Print help for the tool or a command]' \
+'--help[Print help for the tool or a command]' \
+'--version[Print tool version, schema version, and build info]' \
+'-n[Show what would happen without writing or playing]' \
+'--dry-run[Show what would happen without writing or playing]' \
+'*-v[Show extra detail on diagnostic stream (conflicts with -q)]' \
+'*--verbose[Show extra detail on diagnostic stream (conflicts with -q)]' \
+'-q[Hide progress chatter (conflicts with -v)]' \
+'--quiet[Hide progress chatter (conflicts with -v)]' \
+'*::input:_default' \
+&& ret=0
+;;
+(help)
+_arguments "${_arguments_options[@]}" : \
+'--format=[Output format\: plain|json|jsonl]:KIND:(plain json jsonl)' \
+'--color=[Color\: auto|always|never (honors NO_COLOR)]:WHEN:(auto always never)' \
+'-h[Print help for the tool or a command]' \
+'--help[Print help for the tool or a command]' \
+'--version[Print tool version, schema version, and build info]' \
+'-n[Show what would happen without writing or playing]' \
+'--dry-run[Show what would happen without writing or playing]' \
+'*-v[Show extra detail on diagnostic stream (conflicts with -q)]' \
+'*--verbose[Show extra detail on diagnostic stream (conflicts with -q)]' \
+'-q[Hide progress chatter (conflicts with -v)]' \
+'--quiet[Hide progress chatter (conflicts with -v)]' \
+'*::words:_default' \
+&& ret=0
+;;
+(explain)
+_arguments "${_arguments_options[@]}" : \
+'--format=[Output format\: plain|json|jsonl]:KIND:(plain json jsonl)' \
+'--color=[Color\: auto|always|never (honors NO_COLOR)]:WHEN:(auto always never)' \
+'-h[Print help for the tool or a command]' \
+'--help[Print help for the tool or a command]' \
+'--version[Print tool version, schema version, and build info]' \
+'-n[Show what would happen without writing or playing]' \
+'--dry-run[Show what would happen without writing or playing]' \
+'*-v[Show extra detail on diagnostic stream (conflicts with -q)]' \
+'*--verbose[Show extra detail on diagnostic stream (conflicts with -q)]' \
+'-q[Hide progress chatter (conflicts with -v)]' \
+'--quiet[Hide progress chatter (conflicts with -v)]' \
+'::diagnostic_id:_default' \
+&& ret=0
+;;
+(describe)
+_arguments "${_arguments_options[@]}" : \
+'--format=[Output format\: plain|json|jsonl]:KIND:(plain json jsonl)' \
+'--color=[Color\: auto|always|never (honors NO_COLOR)]:WHEN:(auto always never)' \
+'-h[Print help for the tool or a command]' \
+'--help[Print help for the tool or a command]' \
+'--version[Print tool version, schema version, and build info]' \
+'-n[Show what would happen without writing or playing]' \
+'--dry-run[Show what would happen without writing or playing]' \
+'*-v[Show extra detail on diagnostic stream (conflicts with -q)]' \
+'*--verbose[Show extra detail on diagnostic stream (conflicts with -q)]' \
+'-q[Hide progress chatter (conflicts with -v)]' \
+'--quiet[Hide progress chatter (conflicts with -v)]' \
+&& ret=0
+;;
+        esac
+    ;;
+esac
+}
+
+(( $+functions[_lighttracker_commands] )) ||
+_lighttracker_commands() {
+    local commands; commands=(
+'info:Show a song'\''s title, length, channels, instruments, warnings' \
+'check:Check module files for errors (and an export, with --to)' \
+'render:Turn modules into WAV, FLAC, MP3, or Ogg Vorbis files' \
+'play:Play each module once (no looping) through your default audio output' \
+'help:Show help or search commands and diagnostic IDs by keyword' \
+'explain:Explain one diagnostic ID and how to fix it' \
+'describe:Print this overview (or full machine schema with --format json)' \
+    )
+    _describe -t commands 'lighttracker commands' commands "$@"
+}
+(( $+functions[_lighttracker__subcmd__check_commands] )) ||
+_lighttracker__subcmd__check_commands() {
+    local commands; commands=()
+    _describe -t commands 'lighttracker check commands' commands "$@"
+}
+(( $+functions[_lighttracker__subcmd__describe_commands] )) ||
+_lighttracker__subcmd__describe_commands() {
+    local commands; commands=()
+    _describe -t commands 'lighttracker describe commands' commands "$@"
+}
+(( $+functions[_lighttracker__subcmd__explain_commands] )) ||
+_lighttracker__subcmd__explain_commands() {
+    local commands; commands=()
+    _describe -t commands 'lighttracker explain commands' commands "$@"
+}
+(( $+functions[_lighttracker__subcmd__help_commands] )) ||
+_lighttracker__subcmd__help_commands() {
+    local commands; commands=()
+    _describe -t commands 'lighttracker help commands' commands "$@"
+}
+(( $+functions[_lighttracker__subcmd__info_commands] )) ||
+_lighttracker__subcmd__info_commands() {
+    local commands; commands=()
+    _describe -t commands 'lighttracker info commands' commands "$@"
+}
+(( $+functions[_lighttracker__subcmd__play_commands] )) ||
+_lighttracker__subcmd__play_commands() {
+    local commands; commands=()
+    _describe -t commands 'lighttracker play commands' commands "$@"
+}
+(( $+functions[_lighttracker__subcmd__render_commands] )) ||
+_lighttracker__subcmd__render_commands() {
+    local commands; commands=()
+    _describe -t commands 'lighttracker render commands' commands "$@"
+}
+
+if [ "$funcstack[1]" = "_lighttracker" ]; then
+    _lighttracker "$@"
+else
+    compdef _lighttracker lighttracker
+fi

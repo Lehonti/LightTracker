@@ -1,0 +1,13 @@
+File:          synth-arp.xm
+Title:         Sunrise Arp
+Length:        0:42 (42.24 s)
+Channels:      4
+Module kind:   FastTracker 2 (.xm)
+Saved by:      FastTracker v2.00
+Instruments:   2
+  1  Lead Square
+  2  Soft Bass
+Warnings:      none
+Layout:        6 orders, 4 patterns
+Songs:         1
+Message:       none

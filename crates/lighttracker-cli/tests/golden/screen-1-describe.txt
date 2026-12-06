@@ -1,0 +1,32 @@
+lighttracker 0.1.0
+Inspect, check, render and play tracker music files.
+Stateless tool: no project files, no sessions, no config, no network.
+
+Commands:
+  info      Show a song's title, length, channels, instruments, warnings
+  check     Check module files for errors (and an export, with --to)
+  render    Turn modules into WAV, FLAC, MP3, or Ogg Vorbis files
+  play      Play each module once (no looping) through your default audio output
+  help      Show help or search commands and diagnostic IDs by keyword
+  explain   Explain one diagnostic ID and how to fix it
+  describe  Print this overview (or full machine schema with --format json)
+
+Supported module kinds:
+  FastTracker 2 (.xm), Scream Tracker 3 (.s3m), MultiTracker (.mtm),
+  Scream Tracker 2 (.stm), UltraTracker (.ult), Farandole Composer (.far),
+  Impulse Tracker (.it), ProTracker (.mod), and Composer 669 (.669)
+
+Output format:    --format plain | json | jsonl (default: plain)
+Audio export:     WAV, FLAC, MP3, or Ogg Vorbis (48000 Hz default;
+                  WAV up to ~6.2 h at 48 kHz / 4 GiB)
+
+Exit codes:
+  0   Success (or check passed)          69  Audio output unavailable
+  1   File, size cap, or write failed    70  Internal error (bug)
+  2   Usage error (bad command/flag)    130  Interrupted (SIGINT)
+  3   Export limit or wrong extension   141  Output pipe closed (SIGPIPE)
+  4   Check failed                      143  Terminated (SIGTERM)
+
+Next:
+  lighttracker --help
+  lighttracker describe --format json

@@ -1,0 +1,13 @@
+File:          one-line.ult
+Title:         Single Line Note
+Length:        0:07 (7.68 s)
+Channels:      2
+Module kind:   UltraTracker (.ult)
+Saved by:      UltraTracker 1.6
+Instruments:   1
+  1  Lead Sine
+Warnings:      none
+Layout:        1 orders, 1 patterns
+Songs:         1
+Message:       1 line
+  Hello from UltraTracker
