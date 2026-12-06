@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=LightTracker
+GenericName=Tracker Module Player
+Comment=Play FastTracker 2, Scream Tracker 3, MultiTracker, Scream Tracker 2, UltraTracker, Farandole Composer, Impulse Tracker, ProTracker and Composer 669 modules
+Exec=lighttracker-gtk %F
+Icon=io.github.lehonti.LightTracker
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+Keywords=tracker;module;chiptune;demoscene;xm;s3m;it;mod;
+MimeType=audio/x-xm;audio/xm;audio/x-s3m;audio/s3m;audio/x-mtm;audio/x-mod;audio/x-stm;audio/x-ult;audio/x-far;audio/x-it;audio/mod;audio/x-669;
+StartupWMClass=io.github.lehonti.LightTracker

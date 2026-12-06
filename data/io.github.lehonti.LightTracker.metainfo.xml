@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2026 Lehonti Ramos -->
+<component type="desktop-application">
+  <id>io.github.lehonti.LightTracker</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT AND BSD-3-Clause</project_license>
+
+  <name>LightTracker</name>
+  <summary>Play tracker music modules</summary>
+  <developer id="io.github.lehonti">
+    <name>Lehonti Ramos</name>
+  </developer>
+
+  <description>
+    <p>
+      LightTracker plays the music modules of the classic trackers: FastTracker 2, Impulse Tracker, Scream Tracker
+      3 and 2, ProTracker, MultiTracker, UltraTracker, Composer 669 and Farandole Composer. Each plays by its own
+      tracker's rules, and the pattern runs past as it plays, channel by channel.
+    </p>
+    <ul>
+      <li>A playlist of files and folders that is still there next time</li>
+      <li>The live pattern, an order strip to jump through the song, and channel mutes</li>
+      <li>Stereo separation from mono to wide, for headphones</li>
+      <li>Interpolation: Nearest (zero-order hold), Linear or Cubic</li>
+      <li>MOD output filter: Off, A500 or A1200</li>
+      <li>Play as: each format's original tracker rules, or OpenMPT compatibility</li>
+      <li>Every song in a file that holds several</li>
+      <li>The song's text: its message and the greetings composers left in instrument names</li>
+      <li>Export as WAV, FLAC, MP3 or Ogg Vorbis</li>
+      <li>Media keys and desktop media controls</li>
+    </ul>
+    <p>
+      It works offline, sends nothing anywhere and collects nothing.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.lehonti.LightTracker.desktop</launchable>
+
+  <url type="homepage">https://github.com/Lehonti/LightTracker</url>
+  <url type="bugtracker">https://github.com/Lehonti/LightTracker/issues</url>
+  <url type="vcs-browser">https://github.com/Lehonti/LightTracker</url>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>The demo song playing, its pattern running past</caption>
+      <image type="source" width="1280" height="720">https://raw.githubusercontent.com/Lehonti/LightTracker/v0.1.0/data/screenshots/player.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>The song's text: its tracker and the names of its instruments</caption>
+      <image type="source" width="640" height="360">https://raw.githubusercontent.com/Lehonti/LightTracker/v0.1.0/data/screenshots/song-text.png</image>
+    </screenshot>
+  </screenshots>
+
+  <releases>
+    <release version="0.1.0" date="2026-12-02">
+      <description>
+        <p>The first release: one no_std Rust engine powering the desktop player, the web player, the command-line tool, and the C99 decoder library, playing nine tracker formats with bit-identical output across all four.</p>
+        <ul>
+          <li>FastTracker 2, Impulse Tracker, Scream Tracker 3 and 2, ProTracker, MultiTracker, UltraTracker, Composer 669, and Farandole Composer modules, each played by its own tracker's rules</li>
+          <li>Native GTK 4 desktop player, static offline WASM web player, stateless CLI, and C99 library (liblighttracker_c)</li>
+          <li>Playlist of files and folders, live pattern view, order strip, channel mutes, stereo separation, interpolation (Nearest, Linear, Cubic), MOD output filters (Off, A500, A1200), and Play as compatibility mode (Tracker or OpenMPT)</li>
+          <li>Sub-song switching for multi-song files, and song text with messages and instrument/sample names</li>
+          <li>Bit-identical export as WAV, FLAC, MP3, or Ogg Vorbis</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+
+  <content_rating type="oars-1.1"/>
+
+  <provides>
+    <binary>lighttracker-gtk</binary>
+    <mediatype>audio/x-xm</mediatype>
+    <mediatype>audio/xm</mediatype>
+    <mediatype>audio/x-s3m</mediatype>
+    <mediatype>audio/s3m</mediatype>
+    <mediatype>audio/x-mtm</mediatype>
+    <mediatype>audio/x-mod</mediatype>
+    <mediatype>audio/x-stm</mediatype>
+    <mediatype>audio/x-ult</mediatype>
+    <mediatype>audio/x-far</mediatype>
+    <mediatype>audio/x-it</mediatype>
+    <mediatype>audio/mod</mediatype>
+    <mediatype>audio/x-669</mediatype>
+  </provides>
+
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#ffb347</color>
+    <color type="primary" scheme_preference="dark">#14202b</color>
+  </branding>
+
+  <keywords>
+    <keyword>tracker</keyword>
+    <keyword>module</keyword>
+    <keyword>chiptune</keyword>
+    <keyword>demoscene</keyword>
+    <keyword>xm</keyword>
+    <keyword>s3m</keyword>
+    <keyword>it</keyword>
+    <keyword>mod</keyword>
+  </keywords>
+</component>

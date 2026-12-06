@@ -1,0 +1,57 @@
+[package]
+name = "lighttracker-gtk"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "lighttracker-gtk"
+path = "src/main.rs"
+
+[[test]]
+name = "desktop_integration"
+path = "tests/desktop_integration.rs"
+harness = false
+
+[[test]]
+name = "gtk_window_walk"
+path = "tests/gtk_window_walk.rs"
+harness = false
+
+[[test]]
+name = "starvation_probe"
+path = "tests/starvation_probe.rs"
+harness = false
+
+[features]
+default = ["vorbis"]
+# Ogg Vorbis export: the page's prebuilt `ogg.wasm` run in wasmi (see lighttracker-encoders).
+vorbis = ["lighttracker-encoders/vorbis"]
+
+[[test]]
+name = "four_way_player"
+path = "tests/four_way_player.rs"
+harness = false
+
+[dependencies]
+async-channel = "=2.5.0"
+gio = "=0.22.11"
+glib = "=0.22.11"
+gtk4 = { version = "=0.11.5", features = ["v4_10"] }
+lighttracker-app = { version = "0.1.0", path = "../lighttracker-app" }
+lighttracker-engine = { version = "0.1.0", path = "../lighttracker-engine" }
+lighttracker-transport = { version = "0.1.0", path = "../lighttracker-transport", features = ["cpal-output"] }
+lighttracker-encoders = { version = "0.1.0", path = "../lighttracker-encoders", default-features = false }
+lighttracker-wav = { version = "0.1.0", path = "../lighttracker-wav" }
+
+[dev-dependencies]
+# The command-line tool's naming rules, which the folder scan's own copies are held to (`io_worker.rs`).
+lighttracker-cli-core = { version = "0.1.0", path = "../lighttracker-cli-core", default-features = false }
+
+[lints]
+workspace = true

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+<mime-type type="audio/x-far">
+<comment>Farandole Composer module</comment>
+<sub-class-of type="audio/x-mod"/>
+<glob pattern="*.far"/>
+</mime-type>
+</mime-info>

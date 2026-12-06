@@ -1,0 +1,105 @@
+.TH LIGHTTRACKER-GTK 1 "" "LightTracker 0.1.0" "User Commands"
+.SH NAME
+lighttracker\-gtk \- play tracker music modules on the desktop
+.SH SYNOPSIS
+.B lighttracker\-gtk
+.RI [ FILE ...]
+.br
+.B lighttracker\-gtk \-\-install\-desktop
+.br
+.B lighttracker\-gtk \-\-help
+.SH DESCRIPTION
+.B lighttracker\-gtk
+plays nine tracker formats: FastTracker 2 (.xm), Impulse Tracker (.it), Scream Tracker 3 (.s3m) & 2 (.stm),
+ProTracker (.mod), MultiTracker (.mtm), UltraTracker (.ult), Composer 669 (.669), Farandole Composer (.far).
+.I FILE
+args append to playlist.
+.PP
+Persisted playlist, live patterns with channel mutes, order strip, stereo separation (0% mono, 100% native, 200% wide),
+interpolation (Nearest, Linear, Cubic), MOD filter (Off, A500, A1200), Play as (Tracker, OpenMPT), sub-songs,
+song text (message, instrument/sample names).
+Exports 48 kHz stereo WAV, FLAC, MP3 or Ogg Vorbis, bit-identical to
+.BR lighttracker (1).
+Linux: MPRIS2 media controls & media keys.
+Offline; writes only requested exports and session state.
+.SH OPTIONS
+.TP
+.B \-\-install\-desktop
+Linux/Freedesktop only: install desktop entry, icon, and Farandole Composer MIME XML in
+.IR $XDG_DATA_HOME ,
+update desktop/MIME databases, print paths, exit (ignored on Windows; handled by installer).
+.TP
+.BR \-h ", " \-\-help
+Print usage and exit.
+.SH KEYS
+.TP
+.B Ctrl+O
+Add files.
+.TP
+.B Shift+Ctrl+O
+Add folder's modules.
+.TP
+.B Space
+Play/pause.
+.TP
+.B S
+Stop.
+.TP
+.B N
+Next track.
+.TP
+.B P
+Previous track.
+.TP
+.B ,
+Previous sub-song.
+.TP
+.B .
+Next sub-song.
+.TP
+.B ←
+Previous order.
+.TP
+.B →
+Next order (captured by focused slider/list/order strip;
+.B Page Up
+/
+.B Page Down
+page strip).
+.TP
+.B T
+Show/hide song text
+.RB ( Escape
+closes).
+.TP
+.B R
+Cycle repeat (off, playlist, song).
+.TP
+.B I
+Cycle interpolation (Nearest, Linear, Cubic).
+.TP
+.B F
+Cycle MOD filter (Off, A500, A1200).
+.TP
+.B C
+Cycle Play as (Tracker, OpenMPT).
+.TP
+.B Ctrl+E
+Export in selected format.
+.TP
+.B Escape
+Cancel export.
+.SH FILES
+.TP
+.I $XDG_DATA_HOME/lighttracker/session.json
+Persisted session (playlist, track/sub-song, volume, repeat, stereo separation, interpolation, MOD filter, Play as,
+export format).
+.I $XDG_DATA_HOME
+defaults to
+.IR ~/.local/share ;
+Windows:
+.IR %LOCALAPPDATA%\elighttracker\esession.json .
+.SH SEE ALSO
+.BR lighttracker (1)
+.PP
+https://github.com/Lehonti/LightTracker
