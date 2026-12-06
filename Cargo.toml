@@ -2,6 +2,7 @@
 resolver = "3"
 members = [
     "crates/lighttracker-engine",
+    "crates/lighttracker-wav",
     "crates/lighttracker-fixtures",
 ]
 

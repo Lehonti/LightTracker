@@ -99,6 +99,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "lighttracker-wav"
+version = "0.1.0"
+dependencies = [
+ "libm",
+]
+
+[[package]]
 name = "memchr"
 version = "2.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
