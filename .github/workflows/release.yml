@@ -188,6 +188,14 @@ jobs:
       - name: The runtime's sources
         run: |
           set -euo pipefail
+          # pacman-key --verify checks for lock-never in gpg.conf when EUID != 0 (always true on MSYS2).
+          if [ ! -r /etc/pacman.d/gnupg/trustdb.gpg ]; then
+            pacman-key --init
+            pacman-key --populate msys2
+          fi
+          if ! grep -q '^[[:space:]]*lock-never[[:space:]]*$' /etc/pacman.d/gnupg/gpg.conf 2>/dev/null; then
+            printf '\nlock-never\n' >> /etc/pacman.d/gnupg/gpg.conf
+          fi
           sources=target/windows/runtime-sources
           mkdir -p "${sources}"
           cp target/windows/player/share/licenses/RUNTIME-PACKAGES.txt "${sources}/"
@@ -230,6 +238,15 @@ jobs:
         with:
           ref: ${{ needs.verify.outputs.commit }}
           persist-credentials: false
+      # Docker overlay2 rejects rename() on lower-layer directories (EXDEV) when flatpak updates preinstalled runtimes
+      # in /var/lib/flatpak; copying the store into the writable upper layer keeps all renames within one layer.
+      - name: Copy Flatpak system store to writable layer
+        run: |
+          set -euo pipefail
+          df -h /var/lib/flatpak /tmp "${PWD}"
+          cp -a /var/lib/flatpak /var/lib/flatpak.upper
+          rm -rf /var/lib/flatpak
+          mv /var/lib/flatpak.upper /var/lib/flatpak
       - uses: flatpak/flatpak-github-actions/flatpak-builder@79327416609af08178ad73b352877e51450790b3 # v6.8
         with:
           manifest-path: packaging/flatpak/io.github.lehonti.LightTracker.yml
