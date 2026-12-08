@@ -212,7 +212,7 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/windows-stage.ts target/windows/stage --player target/windows/player --target-dir target/windows
-          makensis -DSTAGE="$(cygpath -w target/windows/stage)" \
+          makensis -DSTAGE="$(cygpath -w "${PWD}/target/windows/stage")" \
             -DOUTFILE="$(cygpath -w "${PWD}/lighttracker-${VERSION}-windows-x86_64-setup.exe")" \
             packaging/windows/lighttracker.nsi
           (cd target/windows/stage/cli && zip -r "${OLDPWD}/lighttracker-${VERSION}-windows-x86_64-cli.zip" .)
