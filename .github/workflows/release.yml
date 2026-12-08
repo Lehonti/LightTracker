@@ -118,8 +118,6 @@ jobs:
     runs-on: windows-2025
     env:
       VERSION: ${{ needs.verify.outputs.version }}
-      # Rust's x86_64-pc-windows-gnu links against msvcrt, as MSYS2's MINGW64 libraries do (UCRT64's take the UCRT).
-      RUSTUP_TOOLCHAIN: 1.97.0-x86_64-pc-windows-gnu
     defaults:
       run:
         shell: msys2 {0}
@@ -128,37 +126,41 @@ jobs:
         with:
           ref: ${{ needs.verify.outputs.commit }}
           persist-credentials: false
-      # MSYS2's MINGW64 environment: GTK 4 and its runtime, the GNU toolchain Rust links with, NSIS and ntldd.
+      # MSYS2's UCRT64 environment: GTK 4 and its runtime, MSYS2's UCRT-linked Rust and GCC toolchain, NSIS and ntldd.
       - uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2.34.0
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
           path-type: inherit
           install: >-
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-pkgconf
-            mingw-w64-x86_64-gtk4
-            mingw-w64-x86_64-nsis
-            mingw-w64-x86_64-ntldd
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-gtk4
+            mingw-w64-ucrt-x86_64-rust
+            mingw-w64-ucrt-x86_64-nsis
+            mingw-w64-ucrt-x86_64-ntldd
             zip
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - name: Rust for x86_64-pc-windows-gnu
-        run: rustup toolchain install "${RUSTUP_TOOLCHAIN}" --profile minimal
       - name: Build the command-line tool, the C library and the desktop player
         run: |
           set -euo pipefail
+          which cargo rustc
+          rustc -vV
           triple=x86_64-pc-windows-gnu
           cargo build --locked --profile program --target "${triple}" --target-dir target/windows -p lighttracker-cli
           cargo rustc --locked --profile library --target "${triple}" --target-dir target/windows -p lighttracker-c \
             --crate-type staticlib,cdylib
           cargo build --locked --profile program --target "${triple}" --target-dir target/windows -p lighttracker-gtk
-      # The player's tree: the program and the pixbuf loaders beside every DLL either loads from MINGW64, GLib's
+          ntldd -R "target/windows/${triple}/program/lighttracker.exe"
+          ntldd -R "target/windows/${triple}/library/lighttracker_c.dll"
+      # The player's tree: the program and the pixbuf loaders beside every DLL either loads from UCRT64, GLib's
       # compiled schemas, and the icon theme GTK draws with, laid out as the installation is.
       - name: Gather the desktop player's GTK runtime
         run: |
           set -euo pipefail
+          shopt -s nullglob
           tree=target/windows/player
           mkdir -p "${tree}/bin" "${tree}/lib" "${tree}/share/glib-2.0" "${tree}/share/icons"
           cp target/windows/x86_64-pc-windows-gnu/program/lighttracker-gtk.exe "${tree}/bin/"
@@ -176,7 +178,7 @@ jobs:
           done | sort -u > target/windows/runtime-packages.txt
           mkdir -p "${tree}/share/licenses"
           while read -r package; do
-            license="${MSYSTEM_PREFIX}/share/licenses/${package#mingw-w64-x86_64-}"
+            license="${MSYSTEM_PREFIX}/share/licenses/${package#${MINGW_PACKAGE_PREFIX}-}"
             if [ -d "${license}" ]; then cp -r "${license}" "${tree}/share/licenses/"; fi
           done < target/windows/runtime-packages.txt
           xargs pacman -Q < target/windows/runtime-packages.txt > "${tree}/share/licenses/RUNTIME-PACKAGES.txt"
@@ -191,7 +193,7 @@ jobs:
           cp target/windows/player/share/licenses/RUNTIME-PACKAGES.txt "${sources}/"
           while read -r package version; do
             base="$(sed -n '/^%BASE%$/{n;p;q}' "/var/lib/pacman/local/${package}-${version}/desc")"
-            file="${base:-${package/x86_64-/}}-${version/:/\~}.src.tar.zst"
+            file="${base:-${package/${MINGW_PACKAGE_PREFIX}-/mingw-w64-}}-${version/:/\~}.src.tar.zst"
             if [ -f "${sources}/${file}" ]; then continue; fi
             url="https://repo.msys2.org/mingw/sources/${file}"
             curl -fsSL --retry 3 --output-dir "${sources}" --remote-name-all "${url}" "${url}.sig"

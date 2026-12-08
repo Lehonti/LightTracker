@@ -188,45 +188,32 @@ installer registers Start Menu shortcuts and file associations), and MPRIS2 is a
 
 ### Building and running on Windows
 
-Two MSYS2 paths build on Windows `x86_64`:
+Build on Windows `x86_64` in **MSYS2 UCRT64** (MSYS2 default, used by `.github/workflows/release.yml`, verified x86_64
+with GTK 4.24.1 & WASAPI):
 
-1. **MSYS2 UCRT64** (MSYS2 default; verified x86_64 with GTK 4.24.1 & WASAPI):
+```bash
+pacman -S mingw-w64-ucrt-x86_64-gtk4 mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-rust
+cargo build --locked --profile program -p lighttracker-gtk --bin lighttracker-gtk
+```
 
-   ```bash
-   pacman -S mingw-w64-ucrt-x86_64-gtk4 mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-rust
-   cargo build --locked --profile program -p lighttracker-gtk --bin lighttracker-gtk
-   ```
+`mingw-w64-ucrt-x86_64-rust` ignores `rust-toolchain.toml` and builds with MSYS2 Rust (satisfies
+`rust-version = "1.97"`). Run `./target/program/lighttracker-gtk.exe` in UCRT64, or PowerShell/Explorer with
+`C:\msys64\ucrt64\bin` on `PATH`:
 
-   `mingw-w64-ucrt-x86_64-rust` ignores `rust-toolchain.toml` and builds with MSYS2 Rust (satisfies
-   `rust-version = "1.97"`). Run `./target/program/lighttracker-gtk.exe` in UCRT64, or PowerShell/Explorer with
-   `C:\msys64\ucrt64\bin` on `PATH`:
-
-   ```powershell
-   $env:PATH = "C:\msys64\ucrt64\bin;$env:PATH"
-   .\target\program\lighttracker-gtk.exe
-   .\target\program\lighttracker-gtk.exe .\web\public\demo.xm
-   ```
-
-2. **`rustup` + MSYS2 MINGW64** (used by `.github/workflows/release.yml`):
-
-   In **MSYS2 MINGW64** (not UCRT64):
-
-   ```bash
-   pacman -S mingw-w64-x86_64-gtk4 mingw-w64-x86_64-gcc mingw-w64-x86_64-pkgconf
-   rustup toolchain install 1.97.0-x86_64-pc-windows-gnu
-   cargo build --locked --profile program --target x86_64-pc-windows-gnu -p lighttracker-gtk --bin lighttracker-gtk
-   ```
-
-   Run in MINGW64 or with `C:\msys64\mingw64\bin` on `PATH` (`--target` output:
-   `target\x86_64-pc-windows-gnu\program\lighttracker-gtk.exe`).
+```powershell
+$env:PATH = "C:\msys64\ucrt64\bin;$env:PATH"
+.\target\program\lighttracker-gtk.exe
+.\target\program\lighttracker-gtk.exe .\web\public\demo.xm
+```
 
 **Toolchain & ABI:**
 
 - Default `rustup` (`x86_64-pc-windows-msvc`) cannot link MSYS2 `.dll.a` libs (MSVC requires a separate
   `gvsbuild`/`vcpkg` GTK 4 build).
-- `rustup` `x86_64-pc-windows-gnu` links `msvcrt` (**MINGW64**); **UCRT64** links UCRT — never mix.
-- Outside MSYS2, put the matching `bin` dir (`C:\msys64\ucrt64\bin` or `C:\msys64\mingw64\bin`) on `PATH` for
-  `libgtk-4-1.dll`, GSettings schemas, pixbuf loaders, and icons.
+- `rustup` `x86_64-pc-windows-gnu` links `msvcrt`, whereas MSYS2 **UCRT64** links UCRT — use
+  `mingw-w64-ucrt-x86_64-rust` in UCRT64 and never mix CRTs.
+- Outside MSYS2, put `C:\msys64\ucrt64\bin` on `PATH` for `libgtk-4-1.dll`, GSettings schemas, pixbuf loaders, and
+  icons.
 
 <details>
 <summary><strong>Runtime shared libraries</strong></summary>
