@@ -127,7 +127,7 @@ jobs:
           ref: ${{ needs.verify.outputs.commit }}
           persist-credentials: false
       # MSYS2's UCRT64 environment: GTK 4 and its runtime, MSYS2's UCRT-linked Rust and GCC toolchain, NSIS and ntldd.
-      - uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2.34.0
+      - uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
         with:
           msystem: UCRT64
           update: true
